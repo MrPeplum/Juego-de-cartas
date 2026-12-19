@@ -117,7 +117,22 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .modo h2{font-size:clamp(26px,3vw,34px);color:var(--sun)}
 .modo p{margin:0;opacity:.9;font-size:16px}
 @media(max-width:760px){.modo{flex-direction:row;text-align:start}.modo .pic{width:110px;flex:none}.modo div.t{flex:1}}
+.tele{display:inline-flex;align-items:center;gap:6px}
+.tele svg{width:20px;height:20px}
+.tele i{width:10px;height:10px;border-radius:50%;background:#ffffff66}
+.tele.on i{background:#5be37d;box-shadow:0 0 0 3px #5be37d44}
+.dlg{position:fixed;inset:0;background:#0b1630d9;z-index:40;display:grid;place-items:center;padding:16px}
+.dlg .caja{background:var(--deep);border-radius:26px;padding:22px;max-width:440px;width:100%;box-shadow:0 10px 40px #0007}
+.dlg h2{font-size:30px;color:var(--sun);margin-bottom:10px}
+.dlg ol{padding-left:22px;margin:0 0 14px}
+.dlg li{margin-bottom:8px}
+.dlg b.url{color:var(--sun);word-break:break-all}
+.dlg input{font:800 34px "Baloo 2",sans-serif;letter-spacing:8px;text-transform:uppercase;text-align:center;width:100%;border-radius:16px;border:0;padding:6px 10px;margin:4px 0 14px;color:#173d82}
+.dlg input:focus-visible{outline:4px solid var(--sun)}
+.dlg .fila{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.dlg .estado{margin:0 0 14px;font-weight:700}
 @media(max-width:600px){header{flex-wrap:nowrap;padding:10px 12px}header h1{font-size:24px}nav{gap:6px}nav button{padding:6px 12px;font-size:15px}.volver{padding:6px 12px}.izq:has(#volver:not([hidden])) h1{display:none}.modo{padding:12px;gap:12px;border-radius:22px}.modo h2{font-size:24px}.modo p{font-size:15px}.titulo{margin:0 0 14px}}
+@media(max-width:430px){header h1{display:none}header{justify-content:flex-end}.izq:has(#volver:not([hidden])){margin-right:auto}}
 @media(prefers-reduced-motion:reduce){.lobby img{animation:none}.modo{transition:none}}
 @media(prefers-reduced-motion:reduce){.deal,.aviso{animation:none}.big,.flip{transition:none}}
 </style>
@@ -131,6 +146,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
  <nav>
   <button id="tabJugar" aria-current="true">Jugar</button>
   <button id="tabLib">Biblioteca</button>
+  <button id="tabTele" class="tele" hidden aria-label="Ver en la tele"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><i></i></button>
  </nav>
 </header>
 
@@ -193,6 +209,25 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
   <button class="arrow" id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
  </div>
 </section>
+
+<div class="dlg" id="dlgTele" hidden role="dialog" aria-label="Ver en la tele">
+ <div class="caja">
+  <h2>Ver en la tele</h2>
+  <div id="teleNo">
+   <ol>
+    <li>En el navegador de la tele abre:<br><b class="url" id="teleUrl"></b></li>
+    <li>Escribe aquí el código que sale en la tele (o escanea su QR con la cámara del móvil):</li>
+   </ol>
+   <input id="teleCodigo" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE" aria-label="Código de la tele">
+   <div class="fila"><button class="small" id="teleCerrar">Cerrar</button><button class="big sun" id="teleConectar" style="font-size:24px;min-height:52px;padding:6px 26px">Conectar</button></div>
+  </div>
+  <div id="teleSi" hidden>
+   <p class="estado" id="teleEstado"></p>
+   <p>Todo lo que hagas en el móvil se verá en grande en la tele.</p>
+   <div class="fila"><button class="small" id="teleDesconectar">Desconectar</button><button class="big sun" id="teleListo" style="font-size:24px;min-height:52px;padding:6px 26px">¡Listo!</button></div>
+  </div>
+ </div>
+</div>
 
 <div class="zoom" id="zoom" role="dialog" aria-label="Tarjeta ampliada"><img id="zoomImg" alt=""></div>
 
@@ -540,6 +575,58 @@ $("vModos").addEventListener("click", e => {
 $("empezar").onclick = () => vista("modos");
 $("otra").onclick = () => { if (S.modo === "elegir") { S.elegidas = []; vista("elegir"); } else repartir(); };
 $("contar").onclick = () => { prepararAudio(); S.pag = 0; abrirHistoria(); };
+
+/* ver en la tele: el móvil manda el estado y la tele lo dibuja (tele.js + tv/) */
+const puedeTele = /github\.io$|^localhost$|^127\./.test(location.hostname);
+let tele = null, teleSala = null, teleEnviado = "", teleEst = "";
+function cargarScript(src) { return new Promise((ok, mal) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = mal; document.head.appendChild(s); }); }
+let teleLibs;
+function libsTele() { return teleLibs ??= cargarScript("https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js").then(() => cargarScript("tele.js")); }
+function pintarTele() {
+ $("tabTele").classList.toggle("on", !!tele && teleEst === "conectado");
+ $("teleNo").hidden = !!tele;
+ $("teleSi").hidden = !tele;
+ $("teleEstado").textContent = !tele ? "" : teleEst === "conectado" ? `Conectado a la tele ${teleSala}` : "Conectando con la tele…";
+}
+async function conectarTele(codigo) {
+ await libsTele();
+ const c = Tele.limpiarCodigo(codigo);
+ if (c.length !== 5) { $("teleCodigo").focus(); return; }
+ if (tele) tele.cerrar();
+ teleSala = c; teleEnviado = ""; teleEst = "conectando";
+ try { localStorage.setItem("hi-tele", c); } catch (e) {}
+ tele = Tele.conectar(c, null, e => { teleEst = e; if (e === "conectado") teleEnviado = ""; pintarTele(); });
+ pintarTele();
+}
+function desconectarTele() {
+ if (tele) { tele.enviar({ v: 1, salir: true }); const t = tele; setTimeout(() => t.cerrar(), 600); }
+ tele = null; teleSala = null;
+ try { localStorage.removeItem("hi-tele"); } catch (e) {}
+ pintarTele();
+}
+function estadoTele() {
+ return { v: 1, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista, modo: S.modo, mesa: S.mesa, vistas: S.vistas, pag: S.pag, contando: S.contando, tiempo: S.tiempo, corre: S.corre, elegidas: S.elegidas.length };
+}
+setInterval(() => {
+ if (!tele || teleEst !== "conectado") return;
+ const e = estadoTele();
+ const k = JSON.stringify({ ...e, tiempo: e.corre ? 0 : e.tiempo });
+ if (k !== teleEnviado) { teleEnviado = k; tele.enviar(e); }
+}, 250);
+if (puedeTele) {
+ $("tabTele").hidden = false;
+ $("teleUrl").textContent = location.href.replace(/[?#].*$/, "").replace(/index\.html$/, "") + "tv";
+ $("tabTele").onclick = () => { pintarTele(); $("dlgTele").hidden = false; if (!tele) setTimeout(() => $("teleCodigo").focus(), 50); };
+ $("teleCerrar").onclick = $("teleListo").onclick = () => { $("dlgTele").hidden = true; };
+ $("teleConectar").onclick = () => conectarTele($("teleCodigo").value);
+ $("teleCodigo").addEventListener("keydown", e => { if (e.key === "Enter") conectarTele($("teleCodigo").value); });
+ $("teleDesconectar").onclick = desconectarTele;
+ const deQR = /^#tele-([A-Za-z0-9]{5})$/.exec(location.hash);
+ let guardada = null;
+ try { guardada = localStorage.getItem("hi-tele"); } catch (e) {}
+ if (deQR) { history.replaceState(null, "", location.pathname + location.search); conectarTele(deQR[1]).then(() => { pintarTele(); $("dlgTele").hidden = false; }); }
+ else if (guardada) conectarTele(guardada);
+}
 
 function start(d) {
  if (d && Array.isArray(d.mesa)) {

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historias inventadas · Tele</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#1f4fa3;color:#fff;font-family:Nunito,sans-serif;
+ background-image:radial-gradient(circle at 12% 18%,rgba(255,255,255,.5) 1.5px,transparent 2px),radial-gradient(circle at 78% 8%,rgba(255,255,255,.55) 2px,transparent 2.5px),radial-gradient(circle at 55% 30%,rgba(255,255,255,.4) 1.2px,transparent 2px),radial-gradient(circle at 90% 60%,rgba(255,255,255,.45) 1.5px,transparent 2px);
+ background-size:420px 380px}
+h1,h2,p{margin:0}
+.baloo{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800}
+#app{position:absolute;top:0;left:0;right:0;bottom:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.sol{color:#ffd34d}
+/* espera */
+.espera{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.espera > img{margin-right:6vw;height:72vh;border-radius:3vh;box-shadow:0 2vh 4vh rgba(0,0,0,.35)}
+.panel{max-width:44vw}
+.panel h1{font-size:6vh;line-height:1.1;margin-bottom:3vh}
+.panel p{font-size:3.2vh;line-height:1.4;margin-bottom:2vh}
+.codigo{font-size:15vh;letter-spacing:2vh;line-height:1;color:#ffd34d;margin:1vh 0 3vh}
+#qr{background:#fff;padding:1.6vh;border-radius:2vh;display:inline-block}
+#qr img,#qr canvas{display:block;width:22vh;height:22vh}
+/* portada conectada */
+.portada{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center}
+.portada img{height:70vh;border-radius:3vh;box-shadow:0 2vh 4vh rgba(0,0,0,.35);-webkit-animation:flota 4s ease-in-out infinite;animation:flota 4s ease-in-out infinite}
+.portada h2{font-size:7vh;margin-top:4vh;color:#ffd34d}
+@-webkit-keyframes flota{50%{-webkit-transform:translateY(-1.5vh)}}
+@keyframes flota{50%{transform:translateY(-1.5vh)}}
+/* mesa */
+.mesa{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;width:94vw}
+.slot{position:relative;margin:1.6vh}
+.n{position:absolute;top:-1.4vh;left:-1.4vh;width:5.4vh;height:5.4vh;line-height:5.4vh;border-radius:50%;background:#ffd34d;color:#3a2a00;text-align:center;font-size:3.2vh;z-index:3;box-shadow:0 .4vh 0 rgba(0,0,0,.25)}
+/* carta con volteo */
+.flip{position:relative;width:100%;height:100%;-webkit-transition:-webkit-transform .7s;transition:transform .7s;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
+.flip.oculta{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+.flip > img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:2.4vh;-webkit-filter:drop-shadow(0 .8vh 0 rgba(0,0,0,.2));filter:drop-shadow(0 .8vh 0 rgba(0,0,0,.2))}
+.flip > img.dorso{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+/* historia */
+.historia{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-animation:entra .5s both;animation:entra .5s both}
+@-webkit-keyframes entra{from{opacity:0;-webkit-transform:translateX(8vw)}}
+@keyframes entra{from{opacity:0;transform:translateX(8vw)}}
+.frase{font-size:8vh;color:#ffd34d;margin-bottom:2.5vh;line-height:1}
+.grande{width:72vh;height:72vh}
+.fin{font-size:26vh;color:#ffd34d;line-height:1}
+.dots{margin-top:2.5vh}
+.dots i{display:inline-block;width:1.8vh;height:1.8vh;border-radius:50%;background:rgba(255,255,255,.3);margin:0 .7vh}
+.dots i.on{background:#ffd34d;-webkit-transform:scale(1.35);transform:scale(1.35)}
+/* barra superior */
+#esquina{position:absolute;top:2.5vh;right:3vw;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;z-index:5}
+#esquina span{margin-left:2vw}
+.pill{background:rgba(255,255,255,.16);border-radius:99px;padding:.6vh 2.6vh;font-size:4.4vh;color:#ffd34d}
+.pill.fin{background:#ff7a59;color:#fff}
+.pill.peq{font-size:2.6vh;color:#fff;opacity:.8}
+#aviso{position:absolute;top:2.5vh;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#ff7a59;padding:1vh 4vh;border-radius:99px;font-size:5vh;z-index:6}
+#estado{position:absolute;left:3vw;bottom:2.5vh;font-size:2.4vh;opacity:.7}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="esquina"></div>
+<div id="aviso" class="baloo" style="display:none">¡Se acabó el tiempo!</div>
+<div id="estado"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="cartas.js"></script>
+<script src="tele.js"></script>
+<script>
+(function () {
+  var C = window.CARTAS || [];
+  var byId = {};
+  for (var i = 0; i < C.length; i++) byId[C[i].id] = C[i];
+  var FRASES = ["Había una vez…", "Un día…", "Entonces…", "De repente…", "Después…", "Pero…", "Así que…", "Y al final…"];
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  // código de sala: se guarda para que la tele tenga siempre el mismo
+  var sala = null;
+  try { sala = localStorage.getItem("hi-tele-sala"); } catch (e) {}
+  if (!sala || sala.length !== 5) {
+    sala = Tele.nuevoCodigo();
+    try { localStorage.setItem("hi-tele-sala", sala); } catch (e) {}
+  }
+  var urlMovil = location.href.replace(/tv\/?(index\.html)?(\?.*)?(#.*)?$/, "") + (location.search || "") + "#tele-" + sala;
+
+  var E = null;          // último estado recibido del móvil
+  var clave = "";        // qué hay dibujado ahora
+  var recibido = 0;      // cuándo llegó el estado (para el reloj)
+
+  function visible(id) { return !E || E.modo !== "ocultas" || (E.vistas || []).indexOf(id) >= 0; }
+  function carta(id, oculta) {
+    var c = byId[id];
+    if (!c) return "";
+    return '<div class="flip' + (oculta ? " oculta" : "") + '" data-id="' + esc(id) + '"><img src="' + esc(c.img) + '" alt=""><img class="dorso" src="cartas/dorso.jpg" alt=""></div>';
+  }
+
+  function pintarEspera() {
+    clave = "espera";
+    $("app").innerHTML =
+      '<div class="espera"><img src="cartas/dorso.jpg" alt="Historias inventadas">' +
+      '<div class="panel"><h1 class="baloo sol">¡Vamos a contar cuentos!</h1>' +
+      "<p>En el móvil abre el juego, pulsa el botón con la tele dibujada y escribe este código:</p>" +
+      '<div class="codigo baloo">' + sala + "</div>" +
+      "<p>O escanea este código con la cámara del móvil:</p><div id=\"qr\"></div></div></div>";
+    try { new QRCode($("qr"), { text: urlMovil, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
+  }
+
+  function tamCarta(n) {
+    // reparte las cartas en filas que quepan en la pantalla
+    var cols = n <= 4 ? n : n <= 8 ? 4 : n <= 12 ? 6 : 7;
+    var filas = Math.ceil(n / cols);
+    var porAncho = (window.innerWidth * 0.92) / cols - window.innerHeight * 0.032;
+    var porAlto = (window.innerHeight * 0.86) / filas - window.innerHeight * 0.032;
+    return Math.floor(Math.min(porAncho, porAlto));
+  }
+
+  function pintar() {
+    if (!E) { if (clave !== "espera") pintarEspera(); pintarReloj(); return; }
+    var mesa = (E.mesa || []).filter(function (id) { return byId[id]; });
+    var v = E.vista;
+    var k;
+    if (E.contando && mesa.length) k = "historia|" + E.modo + "|" + mesa.join() + "|" + E.pag;
+    else if (v === "jugar" && mesa.length) k = "mesa|" + E.modo + "|" + mesa.join();
+    else if (v === "elegir") k = "elegir|" + (E.elegidas || 0);
+    else k = "portada|" + v;
+
+    if (k === clave) {
+      // mismo dibujo: solo damos la vuelta a las cartas que el móvil ha destapado
+      var fs = document.querySelectorAll(".flip.oculta");
+      for (var i = 0; i < fs.length; i++) if (visible(fs[i].getAttribute("data-id"))) fs[i].className = "flip";
+    } else {
+      clave = k;
+      var h = "";
+      if (k.indexOf("historia") === 0) {
+        var p = E.pag | 0;
+        if (p >= mesa.length) {
+          h = '<div class="historia"><div class="fin baloo">¡Fin!</div></div>';
+        } else {
+          var frase = p === mesa.length - 1 && p > 0 ? "Y al final…" : (FRASES[p] || "Y entonces…");
+          h = '<div class="historia"><div class="frase baloo">' + frase + '</div><div class="grande">' + carta(mesa[p], !visible(mesa[p])) + "</div>";
+        }
+        h += '<div class="dots">';
+        for (var d = 0; d <= mesa.length; d++) h += '<i class="' + (d === p ? "on" : "") + '"></i>';
+        h += "</div></div>";
+      } else if (k.indexOf("mesa") === 0) {
+        var t = tamCarta(mesa.length);
+        h = '<div class="mesa">';
+        for (var j = 0; j < mesa.length; j++) {
+          h += '<div class="slot" style="width:' + t + "px;height:" + t + 'px"><span class="n baloo">' + (j + 1) + "</span>" + carta(mesa[j], !visible(mesa[j])) + "</div>";
+        }
+        h += "</div>";
+      } else if (k.indexOf("elegir") === 0) {
+        var n = E.elegidas || 0;
+        h = '<div class="portada"><img src="cartas/dorso.jpg" alt=""><h2 class="baloo">Eligiendo cartas…' + (n ? " (" + n + ")" : "") + "</h2></div>";
+      } else {
+        h = '<div class="portada"><img src="cartas/dorso.jpg" alt=""><h2 class="baloo">' + (v === "modos" ? "¿Cómo jugamos?" : "¡Vamos a contar cuentos!") + "</h2></div>";
+      }
+      $("app").innerHTML = h;
+    }
+    pintarReloj();
+  }
+
+  function segundos() {
+    if (!E) return 0;
+    var s = E.tiempo | 0;
+    if (E.corre) s = Math.max(0, s - Math.floor((Date.now() - recibido) / 1000));
+    return s;
+  }
+  function pintarReloj() {
+    var h = "";
+    var enJuego = E && (E.vista === "jugar" || E.contando) && (E.mesa || []).length;
+    var s = segundos();
+    if (enJuego) {
+      var mm = Math.floor(s / 60), ss = s % 60;
+      h += '<span class="pill baloo' + (s <= 0 ? " fin" : "") + '">' + mm + ":" + (ss < 10 ? "0" : "") + ss + "</span>";
+      if (E.contando && E.pag < E.mesa.length) h += '<span class="pill baloo">' + ((E.pag | 0) + 1) + " de " + E.mesa.length + "</span>";
+    }
+    if (E) h += '<span class="pill peq">Código ' + sala + "</span>";
+    if ($("esquina").innerHTML !== h) $("esquina").innerHTML = h;
+    $("aviso").style.display = enJuego && s <= 0 ? "block" : "none";
+  }
+
+  Tele.conectar(sala, function (obj) {
+    if (!obj || obj.v !== 1) return;
+    if (obj.salir) { E = null; pintar(); return; }
+    E = obj;
+    recibido = Date.now();
+    pintar();
+  }, function (estado) {
+    $("estado").textContent = estado === "conectado" ? "" : estado === "conectando" ? "Conectando…" : "Sin conexión, reintentando…";
+  });
+
+  pintarEspera();
+  setInterval(pintarReloj, 1000);
+  var tRes;
+  window.addEventListener("resize", function () { clearTimeout(tRes); tRes = setTimeout(function () { clave = ""; pintar(); }, 200); });
+})();
+</script>
+</body>
+</html>
