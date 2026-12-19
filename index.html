@@ -92,6 +92,13 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .lib button{background:none;padding:0;border-radius:18px;position:relative}
 .lib img{width:100%;aspect-ratio:1;object-fit:contain;display:block;border-radius:18px}
 .lib small{display:block;font-weight:700;opacity:.8;margin-top:4px}
+.elegir .lib button{transition:transform .15s}
+.elegir .lib button[aria-pressed=true]{transform:scale(.94)}
+.elegir .lib button[aria-pressed=true] img{outline:5px solid var(--sun);outline-offset:3px}
+.elegir .lib b{position:absolute;top:-8px;right:-8px;width:38px;height:38px;border-radius:50%;background:var(--sun);color:#3a2a00;font:800 20px/38px "Baloo 2",sans-serif;box-shadow:0 3px 0 #0003}
+.elegir h1{font-size:clamp(30px,5vw,44px);color:var(--sun)}
+.pie{position:sticky;bottom:0;background:var(--deep);margin:24px -16px -40px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;box-shadow:0 -6px 20px #0004}
+.big:disabled{opacity:.4;pointer-events:none}
 .zoom{position:fixed;inset:0;background:#0b1630e6;z-index:30;display:none;place-items:center;padding:20px}
 .zoom.on{display:grid}
 .zoom img{max-width:min(92vw,620px);max-height:86dvh;border-radius:28px}
@@ -109,17 +116,29 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 
 <main id="vJugar">
  <div class="mesa" id="mesa"></div>
- <div class="bar" id="barInicio"><button class="big" id="empezar">¡Empezar!</button></div>
+ <div class="bar" id="barInicio"><button class="big" id="empezar">¡Empezar!</button><button class="small" id="elegir1">Elegir yo las cartas</button></div>
  <div class="bar" id="barJuego" hidden>
   <button class="big sun" id="contar">¡Contar la historia!</button>
   <span class="reloj" id="reloj1"></span>
   <button class="small" id="otra">Repartir otras cartas</button>
+  <button class="small" id="elegir2">Elegir yo las cartas</button>
  </div>
  <div class="bar"><button class="small toggle" id="ocultas" aria-pressed="false">Cartas ocultas</button></div>
  <p class="hint" id="pista">Saldrán 2 personajes principales, 2 secundarios, 2 lugares y 2 objetos.</p>
 </main>
 
 <main id="vLib" hidden></main>
+
+<main id="vElegir" class="elegir" hidden>
+ <h1>Elige tus cartas</h1>
+ <p class="hint" style="text-align:start">Toca las cartas que quieras, en el orden de la historia. Vuelve a tocar una para quitarla.</p>
+ <div id="elegirLista"></div>
+ <div class="pie">
+  <button class="small" id="elegirCancelar">Cancelar</button>
+  <button class="small" id="elegirBorrar">Quitar todas</button>
+  <button class="big sun" id="elegirJugar" disabled>Jugar</button>
+ </div>
+</main>
 
 <section class="stage" id="stage" aria-label="Contar la historia">
  <div class="top">
@@ -157,7 +176,7 @@ const swapIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const CAMBIOS = 2, TIEMPO = 5 * 60;
 let ocultasPref = false;
 try { ocultasPref = localStorage.getItem("cc-ocultas") === "1"; } catch (e) {}
-let S = { vista: "jugar", mesa: [], pag: 0, contando: false, vistas: [], cambios: CAMBIOS, tiempo: TIEMPO, corre: false, ocultas: ocultasPref };
+let S = { vista: "jugar", modo: "azar", elegidas: [], mesa: [], pag: 0, contando: false, vistas: [], cambios: CAMBIOS, tiempo: TIEMPO, corre: false, ocultas: ocultasPref };
 const visible = id => !S.ocultas || S.vistas.includes(id);
 const reverso = '<div class="back">?<span>Toca para ver</span></div>';
 function cara(c, oculta) {
@@ -217,10 +236,17 @@ document.addEventListener("click", e => {
 
 function barajar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-function repartir() {
+function repartir(elegidas) {
  let m = [];
- for (const [t] of TIPOS) m.push(...barajar(C.filter(c => c.tipo === t)).slice(0, 2).map(c => c.id));
- S.mesa = barajar(m);
+ if (Array.isArray(elegidas)) {
+  S.modo = "elegir";
+  m = S.ocultas ? barajar(elegidas) : elegidas.slice();
+ } else {
+  S.modo = "azar";
+  for (const [t] of TIPOS) m.push(...barajar(C.filter(c => c.tipo === t)).slice(0, 2).map(c => c.id));
+  m = barajar(m);
+ }
+ S.mesa = m;
  S.pag = 0;
  S.vistas = [];
  S.cambios = CAMBIOS;
@@ -346,7 +372,7 @@ function abrirHistoria() {
  const reel = $("reel");
  reel.innerHTML = S.mesa.map((id, i) => {
   const c = byId[id];
-  return `<div class="page"><p>${FRASES[i] || "Y entonces…"}</p>${cara(c, !visible(id))}</div>`;
+  return `<div class="page"><p>${i === S.mesa.length - 1 && i > 0 ? "Y al final…" : (FRASES[i] || "Y entonces…")}</p>${cara(c, !visible(id))}</div>`;
  }).join("") + `<div class="page fin"><h2>¡Fin!</h2><button class="big" id="otraFin">Otra historia</button></div>`;
  $("dots").innerHTML = S.mesa.map(() => "<i></i>").join("") + "<i></i>";
  S.contando = true;
@@ -385,7 +411,7 @@ $("prev").onclick = () => ir(S.pag - 1);
 $("next").onclick = () => ir(S.pag + 1);
 $("salir").onclick = cerrarHistoria;
 $("reel").addEventListener("click", e => {
- if (e.target.id === "otraFin") { cerrarHistoria(); repartir(); scrollTo(0, 0); return; }
+ if (e.target.id === "otraFin") { cerrarHistoria(); if (S.modo === "elegir") { S.elegidas = []; abrirElegir(); } else { repartir(); scrollTo(0, 0); } return; }
  voltear(e.target.closest(".flip"));
 });
 addEventListener("keydown", e => {
@@ -413,11 +439,55 @@ $("vLib").addEventListener("click", e => {
 });
 $("zoom").onclick = () => $("zoom").classList.remove("on");
 
+/* elegir cartas a mano */
+function pintarElegir() {
+ $("elegirLista").innerHTML = TIPOS.map(([t, titulo]) => {
+  const cs = C.filter(c => c.tipo === t);
+  return `<div class="grupo"><h2><i style="background:var(--${t})"></i>${titulo}</h2></div>
+  <div class="lib">${cs.map(c => {
+   const n = S.elegidas.indexOf(c.id) + 1;
+   return `<button data-elige="${esc(c.id)}" aria-pressed="${n > 0}"><img src="${esc(c.img)}" alt="${esc(c.nombre)}" loading="lazy">${n ? `<b>${n}</b>` : ""}</button>`;
+  }).join("")}</div>`;
+ }).join("");
+ const n = S.elegidas.length;
+ $("elegirJugar").disabled = n === 0;
+ $("elegirJugar").textContent = n ? `Jugar con ${n} carta${n > 1 ? "s" : ""}` : "Jugar";
+ $("elegirBorrar").hidden = n === 0;
+}
+$("elegirLista").addEventListener("click", e => {
+ const b = e.target.closest("[data-elige]");
+ if (!b) return;
+ const id = b.dataset.elige, i = S.elegidas.indexOf(id);
+ if (i >= 0) S.elegidas.splice(i, 1); else S.elegidas.push(id);
+ const y = scrollY;
+ pintarElegir();
+ scrollTo(0, y);
+});
+function abrirElegir() {
+ if (S.modo === "elegir" && !S.elegidas.length) S.elegidas = S.mesa.slice();
+ vista("elegir");
+ scrollTo(0, 0);
+}
+$("elegir1").onclick = abrirElegir;
+$("elegir2").onclick = abrirElegir;
+$("elegirCancelar").onclick = () => vista("jugar");
+$("elegirBorrar").onclick = () => { S.elegidas = []; pintarElegir(); };
+$("elegirJugar").onclick = () => {
+ const lista = S.elegidas.filter(id => byId[id]);
+ if (!lista.length) return;
+ S.elegidas = [];
+ vista("jugar");
+ repartir(lista);
+ scrollTo(0, 0);
+};
+
 function vista(v) {
  S.vista = v;
+ $("vElegir").hidden = v !== "elegir";
+ if (v === "elegir") pintarElegir();
  $("vJugar").hidden = v !== "jugar";
  $("vLib").hidden = v !== "biblioteca";
- $("tabJugar").setAttribute("aria-current", v === "jugar");
+ $("tabJugar").setAttribute("aria-current", v !== "biblioteca");
  $("tabLib").setAttribute("aria-current", v === "biblioteca");
  if (v === "biblioteca" && !$("vLib").innerHTML) pintarBiblio();
 }
@@ -425,8 +495,8 @@ $("tabJugar").onclick = () => { vista("jugar"); history.replaceState(null, "", l
 $("tabLib").onclick = () => { vista("biblioteca"); location.hash = "biblioteca"; };
 addEventListener("hashchange", () => vista(location.hash === "#biblioteca" ? "biblioteca" : "jugar"));
 
-$("empezar").onclick = repartir;
-$("otra").onclick = repartir;
+$("empezar").onclick = () => repartir();
+$("otra").onclick = () => repartir();
 $("contar").onclick = () => { prepararAudio(); S.pag = 0; abrirHistoria(); };
 function pintarModo() { $("ocultas").setAttribute("aria-pressed", S.ocultas); }
 $("ocultas").onclick = () => {
@@ -444,14 +514,16 @@ function start(d) {
   if (typeof d.cambios === "number") S.cambios = d.cambios;
   if (typeof d.tiempo === "number") { S.tiempo = d.tiempo; S.corre = !!d.corre; }
   if (typeof d.ocultas === "boolean") S.ocultas = d.ocultas;
+  if (d.modo === "elegir") S.modo = "elegir";
  }
+ if (d && Array.isArray(d.elegidas)) S.elegidas = d.elegidas.filter(id => byId[id]);
  pintarModo();
  pintarReloj();
  pintarMesa();
- vista(location.hash === "#biblioteca" ? "biblioteca" : "jugar");
+ vista(location.hash === "#biblioteca" ? "biblioteca" : d && d.eligiendo ? "elegir" : "jugar");
  if (d && d.contando && S.mesa.length) { S.pag = d.pag | 0; abrirHistoria(); }
 }
-window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, ocultas: S.ocultas }));
+window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, ocultas: S.ocultas, modo: S.modo, elegidas: S.elegidas, eligiendo: S.vista === "elegir" }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
