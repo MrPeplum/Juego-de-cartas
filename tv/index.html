@@ -48,7 +48,9 @@ h1,h2,p{margin:0}
 .fin{font-size:26vh;color:#ffd34d;line-height:1}
 .dots{margin-top:2.5vh}
 .dots i{display:inline-block;width:1.8vh;height:1.8vh;border-radius:50%;background:rgba(255,255,255,.3);margin:0 .7vh}
+.dots i.ultimo{background:#e8453c}
 .dots i.on{background:#ffd34d;-webkit-transform:scale(1.35);transform:scale(1.35)}
+.dots i.ultimo.on{background:#ff5a4f}
 /* barra superior */
 #esquina{position:absolute;top:2.5vh;right:3vw;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;z-index:5}
 #esquina span{margin-left:2vw}
@@ -144,7 +146,7 @@ h1,h2,p{margin:0}
           h = '<div class="historia"><div class="frase baloo">' + frase + '</div><div class="grande">' + carta(mesa[p], !visible(mesa[p])) + "</div>";
         }
         h += '<div class="dots">';
-        for (var d = 0; d <= mesa.length; d++) h += '<i class="' + (d === p ? "on" : "") + '"></i>';
+        for (var d = 0; d <= mesa.length; d++) h += '<i class="' + (d === p ? "on" : "") + (d === mesa.length ? " ultimo" : "") + '"></i>';
         h += "</div></div>";
       } else if (k.indexOf("mesa") === 0) {
         var t = tamCarta(mesa.length);

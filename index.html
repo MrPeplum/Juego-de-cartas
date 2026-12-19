@@ -52,8 +52,11 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 /* contar */
 .stage{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column}
 .stage.on{display:flex}
-.stage .top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:10px}
-.cnt{font:800 24px "Baloo 2",sans-serif;color:var(--sun)}
+.stage .top{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;padding:10px 16px;gap:8px}
+.stage .top>*{flex:none;white-space:nowrap}
+#salir .corto{display:none}
+@media(max-width:380px){#salir .largo{display:none}#salir .corto{display:inline}}
+.cnt{font:800 24px "Baloo 2",sans-serif;color:var(--sun);font-variant-numeric:tabular-nums;min-width:3.6em;text-align:end}
 .reel{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .reel::-webkit-scrollbar{display:none}
 .page{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px 8px;gap:10px}
@@ -68,7 +71,8 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 
 .slot:has(.oculta) .swap{display:none}
 .slot:has(.oculta){cursor:pointer}
-.reloj{display:inline-flex;align-items:center;gap:6px;background:#ffffff26;border-radius:999px;padding:4px 6px 4px 16px;font:800 22px "Baloo 2",sans-serif;color:var(--sun);min-height:48px}
+.reloj span{font-variant-numeric:tabular-nums;display:inline-block;min-width:2.6em;text-align:center}
+.reloj{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:#ffffff26;border-radius:999px;padding:4px 6px 4px 16px;font:800 22px "Baloo 2",sans-serif;color:var(--sun);min-height:48px}
 .reloj button{width:40px;height:40px;border-radius:50%;background:var(--sun);color:#3a2a00;display:grid;place-items:center}
 .reloj button svg{width:20px;height:20px}
 .reloj.fin{background:var(--coral);color:#fff}
@@ -80,9 +84,13 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .arrow{width:76px;height:76px;border-radius:50%;background:var(--sun);color:#3a2a00;display:grid;place-items:center;box-shadow:0 5px 0 #c79b16}
 .arrow:disabled{opacity:.3}
 .arrow svg{width:38px;height:38px}
-.dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.dots i{width:14px;height:14px;border-radius:50%;background:#ffffff4d}
+.controls .dots{flex:1;min-width:0}
+.dots{display:flex;gap:clamp(4px,1.6vw,8px);flex-wrap:nowrap;justify-content:center;align-items:center}
+.dots i{flex:none;width:clamp(9px,2.6vw,14px);height:clamp(9px,2.6vw,14px);border-radius:50%;background:#ffffff4d}
+.dots i:last-child{background:#e8453c}
 .dots i.on{background:var(--sun);transform:scale(1.3)}
+.dots i:last-child.on{background:#ff5a4f}
+@media(max-width:600px){.stage .top{padding:8px 10px}.stage #salir{padding:8px 12px;font-size:15px}.cnt{font-size:20px}.reloj{font-size:20px}.controls{gap:10px;padding-inline:10px}.arrow{width:64px;height:64px}}
 /* biblioteca */
 .grupo{margin:26px 0 8px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .grupo h2{font-size:clamp(28px,4vw,38px)}
@@ -197,7 +205,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 
 <section class="stage" id="stage" aria-label="Contar la historia">
  <div class="top">
-  <button class="small" id="salir">Volver a la mesa</button>
+  <button class="small" id="salir"><span class="largo">Volver a la mesa</span><span class="corto">Mesa</span></button>
   <span class="reloj" id="reloj2"></span>
   <span class="cnt" id="cnt"></span>
  </div>
@@ -313,8 +321,14 @@ function repartir(elegidas) {
  if (Array.isArray(elegidas)) {
   m = elegidas.slice();
  } else {
-  for (const [t] of TIPOS) m.push(...barajar(C.filter(c => c.tipo === t)).slice(0, 2).map(c => c.id));
-  m = barajar(m);
+  // orden inicial: principal, secundario y lugar (en orden al azar), objeto; y se repite
+  const saca = t => barajar(C.filter(c => c.tipo === t)).slice(0, 2).map(c => c.id);
+  const [P, Sc, L, O] = TIPOS.map(([t]) => saca(t));
+  for (let i = 0; i < 2; i++) {
+   const medio = [Sc[i], L[i]].filter(Boolean);
+   m.push(P[i], ...(Math.random() < .5 ? medio : medio.reverse()), O[i]);
+  }
+  m = m.filter(Boolean);
  }
  S.mesa = m;
  S.pag = 0;
