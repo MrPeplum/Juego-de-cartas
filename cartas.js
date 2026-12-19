@@ -1,0 +1,29 @@
+// Biblioteca de tarjetas.
+// Para añadir una tarjeta nueva: guarda la imagen en la carpeta "cartas/"
+// y añade una línea aquí con su tipo, nombre, colección y archivo.
+// Tipos: "principal", "secundario", "lugar", "objeto".
+window.CARTAS = [
+  // Fantasía
+  { id: "dragon-bueno", tipo: "principal", nombre: "Dragón bueno", coleccion: "Fantasía", img: "cartas/dragon-bueno.jpg" },
+  { id: "rey-malo-y-tigre", tipo: "secundario", nombre: "Rey malo y tigre", coleccion: "Fantasía", img: "cartas/rey-malo-y-tigre.jpg" },
+  { id: "castillo-de-dragones", tipo: "lugar", nombre: "Castillo de dragones", coleccion: "Fantasía", img: "cartas/castillo-de-dragones.jpg" },
+  { id: "cueva-escondida", tipo: "lugar", nombre: "Cueva escondida", coleccion: "Fantasía", img: "cartas/cueva-escondida.jpg" },
+  { id: "espada-de-caballero", tipo: "objeto", nombre: "Espada de caballero", coleccion: "Fantasía", img: "cartas/espada-de-caballero.jpg" },
+  { id: "armadura-de-caballero", tipo: "objeto", nombre: "Armadura de caballero", coleccion: "Fantasía", img: "cartas/armadura-de-caballero.jpg" },
+
+  // Espacio
+  { id: "astronauta", tipo: "principal", nombre: "Astronauta en el espacio", coleccion: "Espacio", img: "cartas/astronauta.jpg" },
+  { id: "extraterrestre", tipo: "secundario", nombre: "Extraterrestre", coleccion: "Espacio", img: "cartas/extraterrestre.jpg" },
+  { id: "base-extraterrestre", tipo: "lugar", nombre: "Base militar extraterrestre", coleccion: "Espacio", img: "cartas/base-extraterrestre.jpg" },
+  { id: "lanzadera-nave-espacial", tipo: "lugar", nombre: "Lanzadera de nave espacial", coleccion: "Espacio", img: "cartas/lanzadera-nave-espacial.jpg" },
+  { id: "rayo-extraterrestre", tipo: "objeto", nombre: "Rayo extraterrestre", coleccion: "Espacio", img: "cartas/rayo-extraterrestre.jpg" },
+  { id: "lanza-espacial", tipo: "objeto", nombre: "Lanza espacial", coleccion: "Espacio", img: "cartas/lanza-espacial.jpg" },
+
+  // Granja
+  { id: "granjero", tipo: "principal", nombre: "Granjero", coleccion: "Granja", img: "cartas/granjero.jpg" },
+  { id: "hombre-lobo", tipo: "secundario", nombre: "Hombre lobo", coleccion: "Granja", img: "cartas/hombre-lobo.jpg" },
+  { id: "cerco-de-ovejas", tipo: "lugar", nombre: "Cerco lleno de ovejas", coleccion: "Granja", img: "cartas/cerco-de-ovejas.jpg" },
+  { id: "rio", tipo: "lugar", nombre: "Un río", coleccion: "Granja", img: "cartas/rio.jpg" },
+  { id: "escopeta", tipo: "objeto", nombre: "Escopeta", coleccion: "Granja", img: "cartas/escopeta.jpg" },
+  { id: "saco-de-ovejas", tipo: "objeto", nombre: "Saco para meter ovejas", coleccion: "Granja", img: "cartas/saco-de-ovejas.jpg" },
+];

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuentacuentos</title>
+<meta name="claude:search" content="Juego de cartas para inventar cuentos con niños pequeños. Se reparten al azar dos personajes principales, dos secundarios, dos lugares y dos objetos; se ordenan arrastrando y luego se van pasando una a una mientras se narra la historia. Incluye una biblioteca con todas las tarjetas ilustradas agrupadas por tipo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#1f4fa3,#0f2149);--deep:light-dark(#173d82,#0a1733);
+ --ink:#fff;--sun:#ffd34d;--coral:#ff7a59;--paper:light-dark(#fff8e7,#1b2a4d);--pink:#ff9ec4;
+ --principal:#6aa7e0;--secundario:#f2935f;--lugar:#a88ad6;--objeto:#e9c24a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(circle at 12% 18%,#fff8 1.5px,transparent 2px),radial-gradient(circle at 78% 8%,#fff9 2px,transparent 2.5px),radial-gradient(circle at 55% 30%,#fff6 1.2px,transparent 2px),radial-gradient(circle at 90% 60%,#fff7 1.5px,transparent 2px),radial-gradient(circle at 30% 75%,#fff5 1.2px,transparent 2px);
+ background-size:420px 380px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:14px max(16px,calc((100% - 1240px)/2));background:var(--deep)}
+header h1{font-size:clamp(28px,5vw,40px);font-weight:800;color:var(--sun)}
+nav{display:flex;gap:8px}
+nav button{background:#ffffff1f;border-radius:999px;padding:8px 18px;min-height:44px;font-weight:700}
+nav button[aria-current=true]{background:var(--sun);color:#3a2a00}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+.big{background:var(--coral);color:#fff;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(24px,4vw,34px);border-radius:999px;padding:10px 40px;min-height:64px;box-shadow:0 6px 0 #c4502f;transition:transform .1s}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c4502f}
+.big.sun{background:var(--sun);color:#3a2a00;box-shadow:0 6px 0 #c79b16}
+.small{background:#ffffff26;border-radius:999px;padding:8px 18px;min-height:48px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:18px 0}
+.hint{text-align:center;opacity:.85;margin:6px 0 0}
+/* mesa */
+.mesa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,22px);user-select:none;-webkit-user-select:none}
+@media(max-width:700px){.mesa{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{position:relative;aspect-ratio:1;border-radius:22px;touch-action:manipulation}
+.slot img{width:100%;height:100%;object-fit:contain;display:block;border-radius:22px;filter:drop-shadow(0 6px 0 #0003);pointer-events:none;-webkit-touch-callout:none}
+.slot .n{position:absolute;top:-10px;left:-8px;width:40px;height:40px;border-radius:50%;background:var(--sun);color:#3a2a00;font:800 22px/40px "Baloo 2",sans-serif;text-align:center;box-shadow:0 3px 0 #0003;z-index:2}
+.slot .swap{position:absolute;top:-10px;right:-8px;width:44px;height:44px;border-radius:50%;background:#fff;color:#1f4fa3;display:grid;place-items:center;box-shadow:0 3px 0 #0003;z-index:2}
+.slot .swap svg{width:24px;height:24px}
+.slot.sel img{outline:5px solid var(--sun);outline-offset:3px}
+.slot.hold{opacity:.25}
+.back{display:grid;place-items:center;height:100%;border-radius:22px;background:var(--deep);border:5px solid #ffffff40;font:800 clamp(40px,8vw,80px) "Baloo 2",sans-serif;color:var(--sun)}
+.deal{animation:deal .45s both}
+@keyframes deal{from{transform:translateY(-40px) rotate(-8deg) scale(.7);opacity:0}}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:rotate(4deg) scale(1.06);opacity:.95}
+.ghost img{width:100%;border-radius:22px;filter:drop-shadow(0 12px 10px #0006)}
+/* contar */
+.stage{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column}
+.stage.on{display:flex}
+.stage .top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:10px}
+.cnt{font:800 24px "Baloo 2",sans-serif;color:var(--sun)}
+.reel{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.reel::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px 8px;gap:10px}
+.page img{max-width:min(92vw,560px);max-height:calc(100dvh - 230px);aspect-ratio:1;object-fit:contain;border-radius:28px;filter:drop-shadow(0 10px 0 #0003)}
+.page p{font:800 clamp(28px,5vw,44px) "Baloo 2",sans-serif;color:var(--sun);margin:0;text-align:center}
+.fin h2{font-size:clamp(64px,14vw,130px);color:var(--sun)}
+.controls{display:flex;justify-content:center;align-items:center;gap:16px;padding:10px 16px 18px}
+.arrow{width:76px;height:76px;border-radius:50%;background:var(--sun);color:#3a2a00;display:grid;place-items:center;box-shadow:0 5px 0 #c79b16}
+.arrow:disabled{opacity:.3}
+.arrow svg{width:38px;height:38px}
+.dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dots i{width:14px;height:14px;border-radius:50%;background:#ffffff4d}
+.dots i.on{background:var(--sun);transform:scale(1.3)}
+/* biblioteca */
+.grupo{margin:26px 0 8px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.grupo h2{font-size:clamp(28px,4vw,38px)}
+.grupo span{opacity:.8}
+.grupo i{display:inline-block;width:18px;height:18px;border-radius:6px;vertical-align:-2px;margin-right:8px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.lib button{background:none;padding:0;border-radius:18px;position:relative}
+.lib img{width:100%;aspect-ratio:1;object-fit:contain;display:block;border-radius:18px}
+.lib small{display:block;font-weight:700;opacity:.8;margin-top:4px}
+.zoom{position:fixed;inset:0;background:#0b1630e6;z-index:30;display:none;place-items:center;padding:20px}
+.zoom.on{display:grid}
+.zoom img{max-width:min(92vw,620px);max-height:86dvh;border-radius:28px}
+@media(prefers-reduced-motion:reduce){.deal{animation:none}.big{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Cuentacuentos</h1>
+ <nav>
+  <button id="tabJugar" aria-current="true">Jugar</button>
+  <button id="tabLib">Biblioteca</button>
+ </nav>
+</header>
+
+<main id="vJugar">
+ <div class="mesa" id="mesa"></div>
+ <div class="bar" id="barInicio"><button class="big" id="empezar">¡Empezar!</button></div>
+ <div class="bar" id="barJuego" hidden>
+  <button class="big sun" id="contar">¡Contar la historia!</button>
+  <button class="small" id="otra">Repartir otras cartas</button>
+ </div>
+ <p class="hint" id="pista">Saldrán 2 personajes principales, 2 secundarios, 2 lugares y 2 objetos.</p>
+</main>
+
+<main id="vLib" hidden></main>
+
+<section class="stage" id="stage" aria-label="Contar la historia">
+ <div class="top">
+  <button class="small" id="salir">Volver a la mesa</button>
+  <span class="cnt" id="cnt"></span>
+ </div>
+ <div class="reel" id="reel"></div>
+ <div class="controls">
+  <button class="arrow" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <button class="arrow" id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+ </div>
+</section>
+
+<div class="zoom" id="zoom" role="dialog" aria-label="Tarjeta ampliada"><img id="zoomImg" alt=""></div>
+
+<script src="cartas.js"></script>
+<script>
+{
+const C = window.CARTAS || [];
+const byId = Object.fromEntries(C.map(c => [c.id, c]));
+const TIPOS = [
+ ["principal", "Personajes principales"],
+ ["secundario", "Personajes secundarios"],
+ ["lugar", "Lugares"],
+ ["objeto", "Objetos"],
+];
+const FRASES = ["Había una vez…", "Un día…", "Entonces…", "De repente…", "Después…", "Pero…", "Así que…", "Y al final…"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const swapIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>';
+
+let S = { vista: "jugar", mesa: [], pag: 0, contando: false };
+
+function barajar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function repartir() {
+ let m = [];
+ for (const [t] of TIPOS) m.push(...barajar(C.filter(c => c.tipo === t)).slice(0, 2).map(c => c.id));
+ S.mesa = barajar(m);
+ S.pag = 0;
+ pintarMesa(true);
+}
+
+function cambiar(i) {
+ const actual = byId[S.mesa[i]];
+ const libres = C.filter(c => c.tipo === actual.tipo && !S.mesa.includes(c.id));
+ if (!libres.length) return;
+ S.mesa[i] = barajar(libres)[0].id;
+ pintarMesa();
+}
+
+function pintarMesa(animar) {
+ const m = $("mesa");
+ if (!S.mesa.length) {
+  m.innerHTML = Array.from({length: 8}, () => '<div class="slot"><div class="back">?</div></div>').join("");
+ } else {
+  m.innerHTML = S.mesa.map((id, i) => {
+   const c = byId[id];
+   if (!c) return "";
+   return `<div class="slot${animar ? " deal" : ""}" data-i="${i}" style="animation-delay:${i * 90}ms">
+    <span class="n">${i + 1}</span>
+    <img src="${esc(c.img)}" alt="${esc(c.nombre)}" draggable="false">
+    <button class="swap" data-swap="${i}" aria-label="Cambiar ${esc(c.nombre)} por otra carta">${swapIcon}</button>
+   </div>`;
+  }).join("");
+ }
+ const hay = S.mesa.length > 0;
+ $("barInicio").hidden = hay;
+ $("barJuego").hidden = !hay;
+ $("pista").textContent = hay
+  ? "Arrastra las cartas para ordenarlas (o toca una y luego otra para cambiarlas de sitio)."
+  : "Saldrán 2 personajes principales, 2 secundarios, 2 lugares y 2 objetos.";
+}
+
+/* ordenar: arrastrar o tocar dos cartas */
+let sel = null, drag = null;
+const mesa = $("mesa");
+mesa.addEventListener("click", e => {
+ const b = e.target.closest("[data-swap]");
+ if (b) { cambiar(+b.dataset.swap); sel = null; return; }
+});
+mesa.addEventListener("pointerdown", e => {
+ if (e.target.closest("[data-swap]")) return;
+ const slot = e.target.closest(".slot[data-i]");
+ if (!slot || e.button > 0) return;
+ drag = { slot, x: e.clientX, y: e.clientY, id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, t: Date.now(), touch: e.pointerType !== "mouse" };
+ if (drag.touch) drag.timer = setTimeout(() => drag && !drag.on && empezarArrastre(drag.x, drag.y), 220);
+});
+function empezarArrastre(x, y) {
+ drag.on = true;
+ const r = drag.slot.getBoundingClientRect();
+ const g = document.createElement("div");
+ g.className = "ghost";
+ g.style.width = r.width + "px";
+ g.innerHTML = drag.slot.querySelector("img").outerHTML;
+ document.body.appendChild(g);
+ drag.g = g; drag.dx = x - r.left; drag.dy = y - r.top;
+ drag.slot.classList.add("hold");
+ mover(x, y);
+ if (sel) { sel.classList.remove("sel"); sel = null; }
+}
+function mover(x, y) {
+ drag.g.style.left = x - drag.dx + "px";
+ drag.g.style.top = y - drag.dy + "px";
+ const bajo = document.elementFromPoint(x, y)?.closest(".slot[data-i]");
+ if (bajo && bajo !== drag.slot) {
+  const hijos = [...mesa.children];
+  const a = hijos.indexOf(drag.slot), b = hijos.indexOf(bajo);
+  mesa.insertBefore(drag.slot, a < b ? bajo.nextSibling : bajo);
+ }
+}
+addEventListener("pointermove", e => {
+ if (!drag || e.pointerId !== drag.id) return;
+ drag.x = e.clientX; drag.y = e.clientY;
+ if (!drag.on) {
+  if (!drag.touch && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) empezarArrastre(e.clientX, e.clientY);
+  else if (drag.touch && Date.now() - drag.t < 220) { clearTimeout(drag.timer); drag = null; }
+  return;
+ }
+ mover(e.clientX, e.clientY);
+});
+addEventListener("touchmove", e => { if (drag && drag.on) e.preventDefault(); }, { passive: false });
+function soltar(e) {
+ if (!drag || e.pointerId !== drag.id) return;
+ clearTimeout(drag.timer);
+ if (drag.on) {
+  drag.g.remove();
+  S.mesa = [...mesa.children].map(s => S.mesa[+s.dataset.i]);
+  drag = null;
+  pintarMesa();
+  return;
+ }
+ const slot = drag.slot; drag = null;
+ if (e.type === "pointercancel") return;
+ if (!sel) { sel = slot; slot.classList.add("sel"); return; }
+ if (sel === slot) { slot.classList.remove("sel"); sel = null; return; }
+ const a = +sel.dataset.i, b = +slot.dataset.i;
+ [S.mesa[a], S.mesa[b]] = [S.mesa[b], S.mesa[a]];
+ sel = null;
+ pintarMesa();
+}
+addEventListener("pointerup", soltar);
+addEventListener("pointercancel", soltar);
+mesa.addEventListener("contextmenu", e => e.preventDefault());
+
+/* contar la historia */
+function abrirHistoria() {
+ const reel = $("reel");
+ reel.innerHTML = S.mesa.map((id, i) => {
+  const c = byId[id];
+  return `<div class="page"><p>${FRASES[i] || "Y entonces…"}</p><img src="${esc(c.img)}" alt="${esc(c.nombre)}"></div>`;
+ }).join("") + `<div class="page fin"><h2>¡Fin!</h2><button class="big" id="otraFin">Otra historia</button></div>`;
+ $("dots").innerHTML = S.mesa.map(() => "<i></i>").join("") + "<i></i>";
+ S.contando = true;
+ $("stage").classList.add("on");
+ document.body.style.overflow = "hidden";
+ requestAnimationFrame(() => ir(S.pag, "instant"));
+}
+function cerrarHistoria() {
+ S.contando = false;
+ $("stage").classList.remove("on");
+ document.body.style.overflow = "";
+}
+function ir(n, como) {
+ const pages = $("reel").children;
+ n = Math.max(0, Math.min(pages.length - 1, n));
+ pages[n]?.scrollIntoView({ behavior: como || "smooth", inline: "center", block: "nearest" });
+ marcar(n);
+}
+function marcar(n) {
+ S.pag = n;
+ const total = S.mesa.length;
+ $("cnt").textContent = n < total ? `${n + 1} de ${total}` : "¡Fin!";
+ [...$("dots").children].forEach((d, i) => d.classList.toggle("on", i === n));
+ $("prev").disabled = n === 0;
+ $("next").disabled = n >= total;
+}
+let tScroll;
+$("reel").addEventListener("scroll", () => {
+ clearTimeout(tScroll);
+ tScroll = setTimeout(() => { const r = $("reel"); marcar(Math.round(r.scrollLeft / r.clientWidth)); }, 80);
+});
+$("prev").onclick = () => ir(S.pag - 1);
+$("next").onclick = () => ir(S.pag + 1);
+$("salir").onclick = cerrarHistoria;
+$("reel").addEventListener("click", e => {
+ if (e.target.id === "otraFin") { cerrarHistoria(); repartir(); scrollTo(0, 0); }
+});
+addEventListener("keydown", e => {
+ if ($("zoom").classList.contains("on") && e.key === "Escape") return $("zoom").classList.remove("on");
+ if (!S.contando) return;
+ if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); ir(S.pag + 1); }
+ if (e.key === "ArrowLeft") ir(S.pag - 1);
+ if (e.key === "Escape") cerrarHistoria();
+});
+
+/* biblioteca */
+function pintarBiblio() {
+ $("vLib").innerHTML = TIPOS.map(([t, titulo]) => {
+  const cs = C.filter(c => c.tipo === t);
+  return `<div class="grupo"><h2><i style="background:var(--${t})"></i>${titulo}</h2><span>${cs.length} cartas</span></div>
+  <div class="lib">${cs.map(c => `<button data-zoom="${esc(c.id)}"><img src="${esc(c.img)}" alt="${esc(c.nombre)}" loading="lazy"><small>${esc(c.coleccion)}</small></button>`).join("")}</div>`;
+ }).join("");
+}
+$("vLib").addEventListener("click", e => {
+ const b = e.target.closest("[data-zoom]");
+ if (!b) return;
+ $("zoomImg").src = byId[b.dataset.zoom].img;
+ $("zoomImg").alt = byId[b.dataset.zoom].nombre;
+ $("zoom").classList.add("on");
+});
+$("zoom").onclick = () => $("zoom").classList.remove("on");
+
+function vista(v) {
+ S.vista = v;
+ $("vJugar").hidden = v !== "jugar";
+ $("vLib").hidden = v !== "biblioteca";
+ $("tabJugar").setAttribute("aria-current", v === "jugar");
+ $("tabLib").setAttribute("aria-current", v === "biblioteca");
+ if (v === "biblioteca" && !$("vLib").innerHTML) pintarBiblio();
+}
+$("tabJugar").onclick = () => { vista("jugar"); history.replaceState(null, "", location.pathname + location.search); };
+$("tabLib").onclick = () => { vista("biblioteca"); location.hash = "biblioteca"; };
+addEventListener("hashchange", () => vista(location.hash === "#biblioteca" ? "biblioteca" : "jugar"));
+
+$("empezar").onclick = repartir;
+$("otra").onclick = repartir;
+$("contar").onclick = () => { S.pag = 0; abrirHistoria(); };
+
+function start(d) {
+ if (d && Array.isArray(d.mesa)) S.mesa = d.mesa.filter(id => byId[id]);
+ pintarMesa();
+ vista(location.hash === "#biblioteca" ? "biblioteca" : "jugar");
+ if (d && d.contando && S.mesa.length) { S.pag = d.pag | 0; abrirHistoria(); }
+}
+window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
