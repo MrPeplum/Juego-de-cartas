@@ -58,4 +58,12 @@ window.CARTAS = [
   { id: "volcan-en-erupcion", tipo: "lugar", nombre: "Volcán en erupción", coleccion: "Bomberos", img: "cartas/volcan-en-erupcion.jpg" },
   { id: "manguera-de-agua", tipo: "objeto", nombre: "Manguera de agua", coleccion: "Bomberos", img: "cartas/manguera-de-agua.jpg" },
   { id: "hacha-de-bombero", tipo: "objeto", nombre: "Hacha de bombero", coleccion: "Bomberos", img: "cartas/hacha-de-bombero.jpg" },
+
+  // Perros
+  { id: "caballero-y-gus", tipo: "principal", nombre: "Caballero y Gus", coleccion: "Perros", img: "cartas/caballero-y-gus.jpg" },
+  { id: "perra-kala", tipo: "secundario", nombre: "Perra Kala", coleccion: "Perros", img: "cartas/perra-kala.jpg" },
+  { id: "perro-doggy", tipo: "secundario", nombre: "Perro Doggy", coleccion: "Perros", img: "cartas/perro-doggy.jpg" },
+  { id: "casa-de-campo-con-piscina", tipo: "lugar", nombre: "Casa de campo con piscina", coleccion: "Perros", img: "cartas/casa-de-campo-con-piscina.jpg" },
+  { id: "guarida-secreta", tipo: "lugar", nombre: "Guarida secreta", coleccion: "Perros", img: "cartas/guarida-secreta.jpg" },
+  { id: "esposas-magicas", tipo: "objeto", nombre: "Esposas mágicas", coleccion: "Perros", img: "cartas/esposas-magicas.jpg" },
 ];
