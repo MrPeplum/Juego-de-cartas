@@ -26,4 +26,20 @@ window.CARTAS = [
   { id: "rio", tipo: "lugar", nombre: "Un río", coleccion: "Granja", img: "cartas/rio.jpg" },
   { id: "escopeta", tipo: "objeto", nombre: "Escopeta", coleccion: "Granja", img: "cartas/escopeta.jpg" },
   { id: "saco-de-ovejas", tipo: "objeto", nombre: "Saco para meter ovejas", coleccion: "Granja", img: "cartas/saco-de-ovejas.jpg" },
+
+  // Bosque mágico
+  { id: "hada", tipo: "principal", nombre: "Hada", coleccion: "Bosque mágico", img: "cartas/hada.jpg" },
+  { id: "troll", tipo: "secundario", nombre: "Troll", coleccion: "Bosque mágico", img: "cartas/troll.jpg" },
+  { id: "casa-cienaga", tipo: "lugar", nombre: "Casa en una ciénaga", coleccion: "Bosque mágico", img: "cartas/casa-cienaga.jpg" },
+  { id: "bosque-de-hadas", tipo: "lugar", nombre: "Bosque de hadas", coleccion: "Bosque mágico", img: "cartas/bosque-de-hadas.jpg" },
+  { id: "garrote-de-troll", tipo: "objeto", nombre: "Garrote de troll", coleccion: "Bosque mágico", img: "cartas/garrote-de-troll.jpg" },
+  { id: "varita-magica", tipo: "objeto", nombre: "Varita mágica", coleccion: "Bosque mágico", img: "cartas/varita-magica.jpg" },
+
+  // Misterio
+  { id: "leo-investigador", tipo: "principal", nombre: "Leo investigador", coleccion: "Misterio", img: "cartas/leo-investigador.jpg" },
+  { id: "fantasma-travieso", tipo: "secundario", nombre: "Fantasma travieso", coleccion: "Misterio", img: "cartas/fantasma-travieso.jpg" },
+  { id: "vampiro-travieso", tipo: "secundario", nombre: "Vampiro travieso", coleccion: "Misterio", img: "cartas/vampiro-travieso.jpg" },
+  { id: "casa-encantada", tipo: "lugar", nombre: "Casa encantada", coleccion: "Misterio", img: "cartas/casa-encantada.jpg" },
+  { id: "pasadizo-secreto", tipo: "lugar", nombre: "Pasadizo secreto tenebroso", coleccion: "Misterio", img: "cartas/pasadizo-secreto.jpg" },
+  { id: "antorcha", tipo: "objeto", nombre: "Antorcha", coleccion: "Misterio", img: "cartas/antorcha.jpg" },
 ];
