@@ -66,4 +66,12 @@ window.CARTAS = [
   { id: "casa-de-campo-con-piscina", tipo: "lugar", nombre: "Casa de campo con piscina", coleccion: "Perros", img: "cartas/casa-de-campo-con-piscina.jpg" },
   { id: "guarida-secreta", tipo: "lugar", nombre: "Guarida secreta", coleccion: "Perros", img: "cartas/guarida-secreta.jpg" },
   { id: "esposas-magicas", tipo: "objeto", nombre: "Esposas mágicas", coleccion: "Perros", img: "cartas/esposas-magicas.jpg" },
+
+  // Superhéroes
+  { id: "superheroina", tipo: "principal", nombre: "Superheroína", coleccion: "Superhéroes", img: "cartas/superheroina.jpg" },
+  { id: "villano-duende", tipo: "secundario", nombre: "Villano duende", coleccion: "Superhéroes", img: "cartas/villano-duende.jpg" },
+  { id: "banco-fantastico", tipo: "lugar", nombre: "Banco fantástico", coleccion: "Superhéroes", img: "cartas/banco-fantastico.jpg" },
+  { id: "torre-futurista", tipo: "lugar", nombre: "Torre futurista", coleccion: "Superhéroes", img: "cartas/torre-futurista.jpg" },
+  { id: "esferas-magicas", tipo: "objeto", nombre: "Esferas mágicas", coleccion: "Superhéroes", img: "cartas/esferas-magicas.jpg" },
+  { id: "capa-encantada", tipo: "objeto", nombre: "Capa encantada", coleccion: "Superhéroes", img: "cartas/capa-encantada.jpg" },
 ];
