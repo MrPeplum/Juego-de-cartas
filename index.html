@@ -44,7 +44,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .slot .swap svg{width:24px;height:24px}
 .slot.sel img{outline:5px solid var(--sun);outline-offset:3px}
 .slot.hold{opacity:.25}
-.back{display:grid;place-items:center;height:100%;border-radius:22px;background:var(--deep);border:5px solid #ffffff40;font:800 clamp(40px,8vw,80px) "Baloo 2",sans-serif;color:var(--sun)}
+.back{display:block;height:100%;border-radius:22px}
 .deal{animation:deal .45s both}
 @keyframes deal{from{transform:translateY(-40px) rotate(-8deg) scale(.7);opacity:0}}
 .ghost{position:fixed;z-index:50;pointer-events:none;transform:rotate(4deg) scale(1.06);opacity:.95}
@@ -63,9 +63,9 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .flip.oculta{transform:rotateY(180deg)}
 .flip>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip>.back{transform:rotateY(180deg)}
-.back{background:radial-gradient(circle at 25% 25%,#ffd34d55 3px,transparent 4px),radial-gradient(circle at 70% 70%,#ffffff44 2px,transparent 3px),var(--deep);background-size:46px 46px}
-.flip>.back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.back span{font:700 clamp(13px,1.8vw,20px)/1.2 Nunito,sans-serif;color:#fff;opacity:.85}
+.back img{width:100%;height:100%;object-fit:contain;display:block;border-radius:22px;filter:drop-shadow(0 6px 0 #0003);pointer-events:none;-webkit-touch-callout:none}
+.page .back img{border-radius:28px;filter:drop-shadow(0 10px 0 #0003)}
+
 .slot:has(.oculta) .swap{display:none}
 .slot:has(.oculta){cursor:pointer}
 .reloj{display:inline-flex;align-items:center;gap:6px;background:#ffffff26;border-radius:999px;padding:4px 6px 4px 16px;font:800 22px "Baloo 2",sans-serif;color:var(--sun);min-height:48px}
@@ -178,7 +178,7 @@ let ocultasPref = false;
 try { ocultasPref = localStorage.getItem("cc-ocultas") === "1"; } catch (e) {}
 let S = { vista: "jugar", modo: "azar", elegidas: [], mesa: [], pag: 0, contando: false, vistas: [], cambios: CAMBIOS, tiempo: TIEMPO, corre: false, ocultas: ocultasPref };
 const visible = id => !S.ocultas || S.vistas.includes(id);
-const reverso = '<div class="back">?<span>Toca para ver</span></div>';
+const reverso = '<div class="back"><img src="cartas/dorso.jpg" alt="Carta boca abajo: toca para darle la vuelta" draggable="false"></div>';
 function cara(c, oculta) {
  return `<div class="flip${oculta ? " oculta" : ""}" data-id="${esc(c.id)}"><img src="${esc(c.img)}" alt="${esc(c.nombre)}" draggable="false">${reverso}</div>`;
 }
@@ -268,7 +268,7 @@ function cambiar(i) {
 function pintarMesa(animar) {
  const m = $("mesa");
  if (!S.mesa.length) {
-  m.innerHTML = Array.from({length: 8}, () => '<div class="slot"><div class="back">?</div></div>').join("");
+  m.innerHTML = Array.from({length: 8}, () => '<div class="slot">' + reverso + '</div>').join("");
  } else {
   m.innerHTML = S.mesa.map((id, i) => {
    const c = byId[id];
