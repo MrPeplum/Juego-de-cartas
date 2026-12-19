@@ -213,7 +213,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const swapIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>';
 
 const CAMBIOS = 2, TIEMPO = 5 * 60;
-let S = { vista: "inicio", modo: "azar", elegidas: [], mesa: [], pag: 0, contando: false, vistas: [], cambios: CAMBIOS, tiempo: TIEMPO, corre: false };
+let S = { vista: "inicio", modo: "azar", elegidas: [], mesa: [], pag: 0, contando: false, vistas: [], descartadas: [], cambios: CAMBIOS, tiempo: TIEMPO, corre: false };
 const visible = id => S.modo !== "ocultas" || S.vistas.includes(id);
 const reverso = '<div class="back"><img src="cartas/dorso.jpg" alt="Carta boca abajo: toca para darle la vuelta" draggable="false"></div>';
 function cara(c, oculta) {
@@ -285,6 +285,7 @@ function repartir(elegidas) {
  S.pag = 0;
  S.vistas = [];
  S.cambios = CAMBIOS;
+ S.descartadas = [];
  S.tiempo = TIEMPO; S.corre = false;
  pintarReloj();
  pintarMesa(true);
@@ -292,8 +293,12 @@ function repartir(elegidas) {
 
 function cambiar(i) {
  const actual = byId[S.mesa[i]];
- const libres = C.filter(c => c.tipo === actual.tipo && !S.mesa.includes(c.id));
+ const delTipo = C.filter(c => c.tipo === actual.tipo && !S.mesa.includes(c.id));
+ // nunca vuelve a salir una carta que ya se quitó en esta partida (salvo que no quede otra)
+ const nuevas = delTipo.filter(c => !S.descartadas.includes(c.id));
+ const libres = nuevas.length ? nuevas : delTipo;
  if (!libres.length || S.cambios <= 0) return;
+ if (!S.descartadas.includes(actual.id)) S.descartadas.push(actual.id);
  S.mesa[i] = barajar(libres)[0].id;
  S.vistas.push(S.mesa[i]);
  S.cambios--;
@@ -540,6 +545,7 @@ function start(d) {
  if (d && Array.isArray(d.mesa)) {
   S.mesa = d.mesa.filter(id => byId[id]);
   if (Array.isArray(d.vistas)) S.vistas = d.vistas;
+  if (Array.isArray(d.descartadas)) S.descartadas = d.descartadas;
   if (typeof d.cambios === "number") S.cambios = d.cambios;
   if (typeof d.tiempo === "number") { S.tiempo = d.tiempo; S.corre = !!d.corre; }
   if (["azar", "ocultas", "elegir"].includes(d.modo)) S.modo = d.modo;
@@ -551,7 +557,7 @@ function start(d) {
  if (location.hash === "#biblioteca") { ultimaJuego = previa; vista("biblioteca"); } else vista(previa);
  if (d && d.contando && S.mesa.length) { S.pag = d.pag | 0; abrirHistoria(); }
 }
-window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, modo: S.modo, elegidas: S.elegidas, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista }));
+window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, descartadas: S.descartadas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, modo: S.modo, elegidas: S.elegidas, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
