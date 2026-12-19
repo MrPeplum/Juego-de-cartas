@@ -102,29 +102,69 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .zoom{position:fixed;inset:0;background:#0b1630e6;z-index:30;display:none;place-items:center;padding:20px}
 .zoom.on{display:grid}
 .zoom img{max-width:min(92vw,620px);max-height:86dvh;border-radius:28px}
+.izq{display:flex;align-items:center;gap:12px}
+.volver svg{width:22px;height:22px}
+.lobby{display:flex;flex-direction:column;align-items:center;gap:26px;padding-top:min(3vh,24px)}
+.lobby img{width:min(88vw,520px,calc((100dvh - 250px) * 1.08));display:block;border-radius:28px;filter:drop-shadow(0 14px 0 #0003) drop-shadow(0 20px 30px #0005);animation:flota 4s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-10px) rotate(-1deg)}}
+.titulo{text-align:center;font-size:clamp(32px,5vw,48px);color:var(--sun);margin:8px 0 22px}
+.modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.4vw,24px)}
+@media(max-width:760px){.modos{grid-template-columns:minmax(0,1fr)}}
+.modo{background:var(--deep);border-radius:28px;padding:18px 18px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-shadow:0 6px 0 #0003;border:4px solid transparent;transition:transform .15s}
+.modo:hover{transform:translateY(-4px);border-color:var(--sun)}
+.modo .pic{position:relative;width:min(100%,240px);aspect-ratio:1}
+.modo .pic img{position:absolute;width:62%;border-radius:14px;filter:drop-shadow(0 5px 0 #0003)}
+.modo h2{font-size:clamp(26px,3vw,34px);color:var(--sun)}
+.modo p{margin:0;opacity:.9;font-size:16px}
+@media(max-width:760px){.modo{flex-direction:row;text-align:start}.modo .pic{width:110px;flex:none}.modo div.t{flex:1}}
+@media(max-width:600px){header{flex-wrap:nowrap;padding:10px 12px}header h1{font-size:24px}nav{gap:6px}nav button{padding:6px 12px;font-size:15px}.volver{padding:6px 12px}.izq:has(#volver:not([hidden])) h1{display:none}.modo{padding:12px;gap:12px;border-radius:22px}.modo h2{font-size:24px}.modo p{font-size:15px}.titulo{margin:0 0 14px}}
+@media(prefers-reduced-motion:reduce){.lobby img{animation:none}.modo{transition:none}}
 @media(prefers-reduced-motion:reduce){.deal,.aviso{animation:none}.big,.flip{transition:none}}
 </style>
 </head>
 <body>
 <header>
- <h1>Cuentacuentos</h1>
+ <div class="izq">
+  <button class="small volver" id="volver" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Volver</button>
+  <h1>Cuentacuentos</h1>
+ </div>
  <nav>
   <button id="tabJugar" aria-current="true">Jugar</button>
   <button id="tabLib">Biblioteca</button>
  </nav>
 </header>
 
-<main id="vJugar">
+<main id="vInicio" class="lobby">
+ <img src="cartas/dorso.jpg" alt="Historias inventadas: el juego de contar cuentos">
+ <button class="big" id="empezar">¡Empezar!</button>
+</main>
+
+<main id="vModos" hidden>
+ <h2 class="titulo">¿Cómo jugamos?</h2>
+ <div class="modos">
+  <button class="modo" data-modo="azar">
+   <div class="pic"><img src="cartas/castillo-de-dragones.jpg" alt="" style="left:0;top:14%;transform:rotate(-10deg)"><img src="cartas/astronauta.jpg" alt="" style="right:0;top:14%;transform:rotate(10deg)"><img src="cartas/dragon-bueno.jpg" alt="" style="left:19%;top:4%"></div>
+   <div class="t"><h2>Cartas al azar</h2><p>Salen 8 cartas sorpresa: 2 personajes principales, 2 secundarios, 2 lugares y 2 objetos.</p></div>
+  </button>
+  <button class="modo" data-modo="ocultas">
+   <div class="pic"><img src="cartas/dorso.jpg" alt="" style="left:0;top:14%;transform:rotate(-10deg)"><img src="cartas/dorso.jpg" alt="" style="right:0;top:14%;transform:rotate(10deg)"><img src="cartas/dorso.jpg" alt="" style="left:19%;top:4%"></div>
+   <div class="t"><h2>Cartas ocultas</h2><p>Salen 8 cartas al azar boca abajo. ¡Dadles la vuelta una a una!</p></div>
+  </button>
+  <button class="modo" data-modo="elegir">
+   <div class="pic"><img src="cartas/hada.jpg" alt="" style="left:0;top:0;width:48%"><img src="cartas/troll.jpg" alt="" style="right:0;top:0;width:48%"><img src="cartas/bosque-de-hadas.jpg" alt="" style="left:0;bottom:0;width:48%"><img src="cartas/varita-magica.jpg" alt="" style="right:0;bottom:0;width:48%"></div>
+   <div class="t"><h2>Elegir yo las cartas</h2><p>Escoge de la biblioteca las cartas que quieras para tu historia.</p></div>
+  </button>
+ </div>
+</main>
+
+<main id="vJugar" hidden>
  <div class="mesa" id="mesa"></div>
- <div class="bar" id="barInicio"><button class="big" id="empezar">¡Empezar!</button><button class="small" id="elegir1">Elegir yo las cartas</button></div>
- <div class="bar" id="barJuego" hidden>
+ <div class="bar" id="barJuego">
   <button class="big sun" id="contar">¡Contar la historia!</button>
   <span class="reloj" id="reloj1"></span>
   <button class="small" id="otra">Repartir otras cartas</button>
-  <button class="small" id="elegir2">Elegir yo las cartas</button>
  </div>
- <div class="bar"><button class="small toggle" id="ocultas" aria-pressed="false">Cartas ocultas</button></div>
- <p class="hint" id="pista">Saldrán 2 personajes principales, 2 secundarios, 2 lugares y 2 objetos.</p>
+ <p class="hint" id="pista"></p>
 </main>
 
 <main id="vLib" hidden></main>
@@ -134,7 +174,6 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
  <p class="hint" style="text-align:start">Toca las cartas que quieras, en el orden de la historia. Vuelve a tocar una para quitarla.</p>
  <div id="elegirLista"></div>
  <div class="pie">
-  <button class="small" id="elegirCancelar">Cancelar</button>
   <button class="small" id="elegirBorrar">Quitar todas</button>
   <button class="big sun" id="elegirJugar" disabled>Jugar</button>
  </div>
@@ -174,10 +213,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const swapIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>';
 
 const CAMBIOS = 2, TIEMPO = 5 * 60;
-let ocultasPref = false;
-try { ocultasPref = localStorage.getItem("cc-ocultas") === "1"; } catch (e) {}
-let S = { vista: "jugar", modo: "azar", elegidas: [], mesa: [], pag: 0, contando: false, vistas: [], cambios: CAMBIOS, tiempo: TIEMPO, corre: false, ocultas: ocultasPref };
-const visible = id => !S.ocultas || S.vistas.includes(id);
+let S = { vista: "inicio", modo: "azar", elegidas: [], mesa: [], pag: 0, contando: false, vistas: [], cambios: CAMBIOS, tiempo: TIEMPO, corre: false };
+const visible = id => S.modo !== "ocultas" || S.vistas.includes(id);
 const reverso = '<div class="back"><img src="cartas/dorso.jpg" alt="Carta boca abajo: toca para darle la vuelta" draggable="false"></div>';
 function cara(c, oculta) {
  return `<div class="flip${oculta ? " oculta" : ""}" data-id="${esc(c.id)}"><img src="${esc(c.img)}" alt="${esc(c.nombre)}" draggable="false">${reverso}</div>`;
@@ -239,10 +276,8 @@ function barajar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 function repartir(elegidas) {
  let m = [];
  if (Array.isArray(elegidas)) {
-  S.modo = "elegir";
-  m = S.ocultas ? barajar(elegidas) : elegidas.slice();
+  m = elegidas.slice();
  } else {
-  S.modo = "azar";
   for (const [t] of TIPOS) m.push(...barajar(C.filter(c => c.tipo === t)).slice(0, 2).map(c => c.id));
   m = barajar(m);
  }
@@ -267,9 +302,7 @@ function cambiar(i) {
 
 function pintarMesa(animar) {
  const m = $("mesa");
- if (!S.mesa.length) {
-  m.innerHTML = Array.from({length: 8}, () => '<div class="slot">' + reverso + '</div>').join("");
- } else {
+ {
   m.innerHTML = S.mesa.map((id, i) => {
    const c = byId[id];
    if (!c) return "";
@@ -280,14 +313,10 @@ function pintarMesa(animar) {
    </div>`;
   }).join("");
  }
- const hay = S.mesa.length > 0;
- $("barInicio").hidden = hay;
- $("barJuego").hidden = !hay;
- $("pista").textContent = hay
-  ? (S.ocultas && S.mesa.some(id => !visible(id)) ? "Toca una carta para darle la vuelta. " : "")
+ $("otra").textContent = S.modo === "elegir" ? "Elegir otras cartas" : "Repartir otras cartas";
+ $("pista").textContent = (S.modo === "ocultas" && S.mesa.some(id => !visible(id)) ? "Toca una carta para darle la vuelta. " : "")
     + "Arrastra las cartas para ordenarlas (o toca una y luego otra para cambiarlas de sitio). "
-    + (S.cambios > 0 ? `Puedes cambiar ${S.cambios === 1 ? "1 carta más" : S.cambios + " cartas"} con el botón redondo.` : "Ya no quedan cambios en este juego.")
-  : "Saldrán 2 personajes principales, 2 secundarios, 2 lugares y 2 objetos.";
+    + (S.cambios > 0 ? `Puedes cambiar ${S.cambios === 1 ? "1 carta más" : S.cambios + " cartas"} con el botón redondo.` : "Ya no quedan cambios en este juego.");
 }
 
 /* ordenar: arrastrar o tocar dos cartas */
@@ -411,7 +440,7 @@ $("prev").onclick = () => ir(S.pag - 1);
 $("next").onclick = () => ir(S.pag + 1);
 $("salir").onclick = cerrarHistoria;
 $("reel").addEventListener("click", e => {
- if (e.target.id === "otraFin") { cerrarHistoria(); if (S.modo === "elegir") { S.elegidas = []; abrirElegir(); } else { repartir(); scrollTo(0, 0); } return; }
+ if (e.target.id === "otraFin") { cerrarHistoria(); if (S.modo === "elegir") { S.elegidas = []; vista("elegir"); } else { repartir(); scrollTo(0, 0); } return; }
  voltear(e.target.closest(".flip"));
 });
 addEventListener("keydown", e => {
@@ -463,49 +492,49 @@ $("elegirLista").addEventListener("click", e => {
  pintarElegir();
  scrollTo(0, y);
 });
-function abrirElegir() {
- if (S.modo === "elegir" && !S.elegidas.length) S.elegidas = S.mesa.slice();
- vista("elegir");
- scrollTo(0, 0);
-}
-$("elegir1").onclick = abrirElegir;
-$("elegir2").onclick = abrirElegir;
-$("elegirCancelar").onclick = () => vista("jugar");
 $("elegirBorrar").onclick = () => { S.elegidas = []; pintarElegir(); };
 $("elegirJugar").onclick = () => {
  const lista = S.elegidas.filter(id => byId[id]);
  if (!lista.length) return;
  S.elegidas = [];
- vista("jugar");
  repartir(lista);
- scrollTo(0, 0);
+ vista("jugar");
 };
 
+const ATRAS = { modos: "inicio", jugar: "modos", elegir: "modos" };
+let ultimaJuego = "inicio";
 function vista(v) {
+ if (v === "jugar" && !S.mesa.length) v = "modos";
+ if (v !== "biblioteca") ultimaJuego = v;
+ const cambia = S.vista !== v;
  S.vista = v;
- $("vElegir").hidden = v !== "elegir";
+ for (const [id, n] of [["vInicio", "inicio"], ["vModos", "modos"], ["vElegir", "elegir"], ["vJugar", "jugar"]]) $(id).hidden = v !== n;
  if (v === "elegir") pintarElegir();
- $("vJugar").hidden = v !== "jugar";
+ $("volver").hidden = !ATRAS[v];
+ if (cambia) scrollTo(0, 0);
  $("vLib").hidden = v !== "biblioteca";
  $("tabJugar").setAttribute("aria-current", v !== "biblioteca");
  $("tabLib").setAttribute("aria-current", v === "biblioteca");
  if (v === "biblioteca" && !$("vLib").innerHTML) pintarBiblio();
 }
-$("tabJugar").onclick = () => { vista("jugar"); history.replaceState(null, "", location.pathname + location.search); };
+$("tabJugar").onclick = () => { vista(ultimaJuego); history.replaceState(null, "", location.pathname + location.search); };
 $("tabLib").onclick = () => { vista("biblioteca"); location.hash = "biblioteca"; };
-addEventListener("hashchange", () => vista(location.hash === "#biblioteca" ? "biblioteca" : "jugar"));
-
-$("empezar").onclick = () => repartir();
-$("otra").onclick = () => repartir();
-$("contar").onclick = () => { prepararAudio(); S.pag = 0; abrirHistoria(); };
-function pintarModo() { $("ocultas").setAttribute("aria-pressed", S.ocultas); }
-$("ocultas").onclick = () => {
- S.ocultas = !S.ocultas;
- try { localStorage.setItem("cc-ocultas", S.ocultas ? "1" : "0"); } catch (e) {}
- S.vistas = [];
- pintarModo();
- pintarMesa();
+addEventListener("hashchange", () => vista(location.hash === "#biblioteca" ? "biblioteca" : ultimaJuego));
+$("volver").onclick = () => {
+ if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+ vista(ATRAS[S.vista] || "inicio");
 };
+$("vModos").addEventListener("click", e => {
+ const b = e.target.closest("[data-modo]");
+ if (!b) return;
+ S.modo = b.dataset.modo;
+ if (S.modo === "elegir") { S.elegidas = []; vista("elegir"); }
+ else { repartir(); vista("jugar"); }
+});
+
+$("empezar").onclick = () => vista("modos");
+$("otra").onclick = () => { if (S.modo === "elegir") { S.elegidas = []; vista("elegir"); } else repartir(); };
+$("contar").onclick = () => { prepararAudio(); S.pag = 0; abrirHistoria(); };
 
 function start(d) {
  if (d && Array.isArray(d.mesa)) {
@@ -513,17 +542,16 @@ function start(d) {
   if (Array.isArray(d.vistas)) S.vistas = d.vistas;
   if (typeof d.cambios === "number") S.cambios = d.cambios;
   if (typeof d.tiempo === "number") { S.tiempo = d.tiempo; S.corre = !!d.corre; }
-  if (typeof d.ocultas === "boolean") S.ocultas = d.ocultas;
-  if (d.modo === "elegir") S.modo = "elegir";
+  if (["azar", "ocultas", "elegir"].includes(d.modo)) S.modo = d.modo;
  }
  if (d && Array.isArray(d.elegidas)) S.elegidas = d.elegidas.filter(id => byId[id]);
- pintarModo();
  pintarReloj();
- pintarMesa();
- vista(location.hash === "#biblioteca" ? "biblioteca" : d && d.eligiendo ? "elegir" : "jugar");
+ if (S.mesa.length) pintarMesa();
+ const previa = ["inicio", "modos", "elegir", "jugar"].includes(d?.vista) ? d.vista : "inicio";
+ if (location.hash === "#biblioteca") { ultimaJuego = previa; vista("biblioteca"); } else vista(previa);
  if (d && d.contando && S.mesa.length) { S.pag = d.pag | 0; abrirHistoria(); }
 }
-window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, ocultas: S.ocultas, modo: S.modo, elegidas: S.elegidas, eligiendo: S.vista === "elegir" }));
+window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, modo: S.modo, elegidas: S.elegidas, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
