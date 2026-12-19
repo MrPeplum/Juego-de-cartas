@@ -57,7 +57,23 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .reel{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .reel::-webkit-scrollbar{display:none}
 .page{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px 8px;gap:10px}
-.page img{max-width:min(92vw,560px);max-height:calc(100dvh - 230px);aspect-ratio:1;object-fit:contain;border-radius:28px;filter:drop-shadow(0 10px 0 #0003)}
+.page .flip{width:min(92vw,560px,calc(100dvh - 250px));height:auto;aspect-ratio:1;cursor:pointer}
+.page img{width:100%;height:100%;object-fit:contain;border-radius:28px;filter:drop-shadow(0 10px 0 #0003)}
+.flip{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.flip.oculta{transform:rotateY(180deg)}
+.flip>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip>.back{transform:rotateY(180deg)}
+.back{background:radial-gradient(circle at 25% 25%,#ffd34d55 3px,transparent 4px),radial-gradient(circle at 70% 70%,#ffffff44 2px,transparent 3px),var(--deep);background-size:46px 46px}
+.flip>.back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.back span{font:700 clamp(13px,1.8vw,20px)/1.2 Nunito,sans-serif;color:#fff;opacity:.85}
+.slot:has(.oculta) .swap{display:none}
+.slot:has(.oculta){cursor:pointer}
+.reloj{display:inline-flex;align-items:center;gap:6px;background:#ffffff26;border-radius:999px;padding:4px 6px 4px 16px;font:800 22px "Baloo 2",sans-serif;color:var(--sun);min-height:48px}
+.reloj button{width:40px;height:40px;border-radius:50%;background:var(--sun);color:#3a2a00;display:grid;place-items:center}
+.reloj button svg{width:20px;height:20px}
+.reloj.fin{background:var(--coral);color:#fff}
+.toggle[aria-pressed=true]{background:var(--sun);color:#3a2a00}
+.aviso{margin:0 auto;background:var(--coral);color:#fff;font:800 clamp(22px,4vw,32px) "Baloo 2",sans-serif;padding:6px 24px;border-radius:999px;animation:deal .5s both}
 .page p{font:800 clamp(28px,5vw,44px) "Baloo 2",sans-serif;color:var(--sun);margin:0;text-align:center}
 .fin h2{font-size:clamp(64px,14vw,130px);color:var(--sun)}
 .controls{display:flex;justify-content:center;align-items:center;gap:16px;padding:10px 16px 18px}
@@ -79,7 +95,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .zoom{position:fixed;inset:0;background:#0b1630e6;z-index:30;display:none;place-items:center;padding:20px}
 .zoom.on{display:grid}
 .zoom img{max-width:min(92vw,620px);max-height:86dvh;border-radius:28px}
-@media(prefers-reduced-motion:reduce){.deal{animation:none}.big{transition:none}}
+@media(prefers-reduced-motion:reduce){.deal,.aviso{animation:none}.big,.flip{transition:none}}
 </style>
 </head>
 <body>
@@ -96,8 +112,10 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
  <div class="bar" id="barInicio"><button class="big" id="empezar">¡Empezar!</button></div>
  <div class="bar" id="barJuego" hidden>
   <button class="big sun" id="contar">¡Contar la historia!</button>
+  <span class="reloj" id="reloj1"></span>
   <button class="small" id="otra">Repartir otras cartas</button>
  </div>
+ <div class="bar"><button class="small toggle" id="ocultas" aria-pressed="false">Cartas ocultas</button></div>
  <p class="hint" id="pista">Saldrán 2 personajes principales, 2 secundarios, 2 lugares y 2 objetos.</p>
 </main>
 
@@ -106,8 +124,10 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 <section class="stage" id="stage" aria-label="Contar la historia">
  <div class="top">
   <button class="small" id="salir">Volver a la mesa</button>
+  <span class="reloj" id="reloj2"></span>
   <span class="cnt" id="cnt"></span>
  </div>
+ <div class="aviso" id="aviso" hidden>¡Se acabó el tiempo!</div>
  <div class="reel" id="reel"></div>
  <div class="controls">
   <button class="arrow" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -134,7 +154,66 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const swapIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>';
 
-let S = { vista: "jugar", mesa: [], pag: 0, contando: false };
+const CAMBIOS = 2, TIEMPO = 5 * 60;
+let ocultasPref = false;
+try { ocultasPref = localStorage.getItem("cc-ocultas") === "1"; } catch (e) {}
+let S = { vista: "jugar", mesa: [], pag: 0, contando: false, vistas: [], cambios: CAMBIOS, tiempo: TIEMPO, corre: false, ocultas: ocultasPref };
+const visible = id => !S.ocultas || S.vistas.includes(id);
+const reverso = '<div class="back">?<span>Toca para ver</span></div>';
+function cara(c, oculta) {
+ return `<div class="flip${oculta ? " oculta" : ""}" data-id="${esc(c.id)}"><img src="${esc(c.img)}" alt="${esc(c.nombre)}" draggable="false">${reverso}</div>`;
+}
+function voltear(el) {
+ if (!el || !el.classList.contains("oculta")) return false;
+ el.classList.remove("oculta");
+ if (!S.vistas.includes(el.dataset.id)) S.vistas.push(el.dataset.id);
+ return true;
+}
+
+/* reloj de 5 minutos por cuento */
+const icoPausa = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const icoPlay = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>';
+const icoOtra = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>';
+function pintarReloj() {
+ const m = Math.floor(S.tiempo / 60), sg = String(S.tiempo % 60).padStart(2, "0");
+ const fin = S.tiempo <= 0;
+ const boton = fin
+  ? `<button data-reloj="otra" aria-label="Volver a empezar el reloj">${icoOtra}</button>`
+  : `<button data-reloj="pausa" aria-label="${S.corre ? "Pausar" : "Poner en marcha"} el reloj">${S.corre ? icoPausa : icoPlay}</button>`;
+ for (const id of ["reloj1", "reloj2"]) {
+  const r = $(id);
+  r.classList.toggle("fin", fin);
+  r.innerHTML = `<span>${m}:${sg}</span>${boton}`;
+ }
+ $("aviso").hidden = !fin;
+}
+let audio;
+function campana() {
+ try {
+  const t = audio.currentTime;
+  [784, 988, 1175].forEach((f, i) => {
+   const o = audio.createOscillator(), g = audio.createGain();
+   o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+   g.gain.setValueAtTime(0.0001, t + i * .25); g.gain.exponentialRampToValueAtTime(.3, t + i * .25 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .25 + .9);
+   o.start(t + i * .25); o.stop(t + i * .25 + 1);
+  });
+ } catch (e) {}
+}
+function prepararAudio() { try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {} }
+setInterval(() => {
+ if (!S.corre) return;
+ S.tiempo = Math.max(0, S.tiempo - 1);
+ if (S.tiempo === 0) { S.corre = false; campana(); }
+ pintarReloj();
+}, 1000);
+document.addEventListener("click", e => {
+ const b = e.target.closest("[data-reloj]");
+ if (!b) return;
+ prepararAudio();
+ if (b.dataset.reloj === "otra") { S.tiempo = TIEMPO; S.corre = true; }
+ else S.corre = !S.corre;
+ pintarReloj();
+});
 
 function barajar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -143,14 +222,20 @@ function repartir() {
  for (const [t] of TIPOS) m.push(...barajar(C.filter(c => c.tipo === t)).slice(0, 2).map(c => c.id));
  S.mesa = barajar(m);
  S.pag = 0;
+ S.vistas = [];
+ S.cambios = CAMBIOS;
+ S.tiempo = TIEMPO; S.corre = false;
+ pintarReloj();
  pintarMesa(true);
 }
 
 function cambiar(i) {
  const actual = byId[S.mesa[i]];
  const libres = C.filter(c => c.tipo === actual.tipo && !S.mesa.includes(c.id));
- if (!libres.length) return;
+ if (!libres.length || S.cambios <= 0) return;
  S.mesa[i] = barajar(libres)[0].id;
+ S.vistas.push(S.mesa[i]);
+ S.cambios--;
  pintarMesa();
 }
 
@@ -164,8 +249,8 @@ function pintarMesa(animar) {
    if (!c) return "";
    return `<div class="slot${animar ? " deal" : ""}" data-i="${i}" style="animation-delay:${i * 90}ms">
     <span class="n">${i + 1}</span>
-    <img src="${esc(c.img)}" alt="${esc(c.nombre)}" draggable="false">
-    <button class="swap" data-swap="${i}" aria-label="Cambiar ${esc(c.nombre)} por otra carta">${swapIcon}</button>
+    ${cara(c, !visible(id))}
+    ${S.cambios > 0 ? `<button class="swap" data-swap="${i}" aria-label="Cambiar esta carta por otra">${swapIcon}</button>` : ""}
    </div>`;
   }).join("");
  }
@@ -173,7 +258,9 @@ function pintarMesa(animar) {
  $("barInicio").hidden = hay;
  $("barJuego").hidden = !hay;
  $("pista").textContent = hay
-  ? "Arrastra las cartas para ordenarlas (o toca una y luego otra para cambiarlas de sitio)."
+  ? (S.ocultas && S.mesa.some(id => !visible(id)) ? "Toca una carta para darle la vuelta. " : "")
+    + "Arrastra las cartas para ordenarlas (o toca una y luego otra para cambiarlas de sitio). "
+    + (S.cambios > 0 ? `Puedes cambiar ${S.cambios === 1 ? "1 carta más" : S.cambios + " cartas"} con el botón redondo.` : "Ya no quedan cambios en este juego.")
   : "Saldrán 2 personajes principales, 2 secundarios, 2 lugares y 2 objetos.";
 }
 
@@ -197,7 +284,8 @@ function empezarArrastre(x, y) {
  const g = document.createElement("div");
  g.className = "ghost";
  g.style.width = r.width + "px";
- g.innerHTML = drag.slot.querySelector("img").outerHTML;
+ g.style.height = r.height + "px";
+ g.innerHTML = drag.slot.querySelector(".flip").outerHTML;
  document.body.appendChild(g);
  drag.g = g; drag.dx = x - r.left; drag.dy = y - r.top;
  drag.slot.classList.add("hold");
@@ -237,6 +325,11 @@ function soltar(e) {
  }
  const slot = drag.slot; drag = null;
  if (e.type === "pointercancel") return;
+ if (voltear(slot.querySelector(".flip"))) {
+  if (sel) { sel.classList.remove("sel"); sel = null; }
+  setTimeout(pintarMesa, 650);
+  return;
+ }
  if (!sel) { sel = slot; slot.classList.add("sel"); return; }
  if (sel === slot) { slot.classList.remove("sel"); sel = null; return; }
  const a = +sel.dataset.i, b = +slot.dataset.i;
@@ -253,16 +346,19 @@ function abrirHistoria() {
  const reel = $("reel");
  reel.innerHTML = S.mesa.map((id, i) => {
   const c = byId[id];
-  return `<div class="page"><p>${FRASES[i] || "Y entonces…"}</p><img src="${esc(c.img)}" alt="${esc(c.nombre)}"></div>`;
+  return `<div class="page"><p>${FRASES[i] || "Y entonces…"}</p>${cara(c, !visible(id))}</div>`;
  }).join("") + `<div class="page fin"><h2>¡Fin!</h2><button class="big" id="otraFin">Otra historia</button></div>`;
  $("dots").innerHTML = S.mesa.map(() => "<i></i>").join("") + "<i></i>";
  S.contando = true;
+ if (S.tiempo > 0) S.corre = true;
+ pintarReloj();
  $("stage").classList.add("on");
  document.body.style.overflow = "hidden";
  requestAnimationFrame(() => ir(S.pag, "instant"));
 }
 function cerrarHistoria() {
  S.contando = false;
+ pintarMesa();
  $("stage").classList.remove("on");
  document.body.style.overflow = "";
 }
@@ -289,7 +385,8 @@ $("prev").onclick = () => ir(S.pag - 1);
 $("next").onclick = () => ir(S.pag + 1);
 $("salir").onclick = cerrarHistoria;
 $("reel").addEventListener("click", e => {
- if (e.target.id === "otraFin") { cerrarHistoria(); repartir(); scrollTo(0, 0); }
+ if (e.target.id === "otraFin") { cerrarHistoria(); repartir(); scrollTo(0, 0); return; }
+ voltear(e.target.closest(".flip"));
 });
 addEventListener("keydown", e => {
  if ($("zoom").classList.contains("on") && e.key === "Escape") return $("zoom").classList.remove("on");
@@ -330,15 +427,31 @@ addEventListener("hashchange", () => vista(location.hash === "#biblioteca" ? "bi
 
 $("empezar").onclick = repartir;
 $("otra").onclick = repartir;
-$("contar").onclick = () => { S.pag = 0; abrirHistoria(); };
+$("contar").onclick = () => { prepararAudio(); S.pag = 0; abrirHistoria(); };
+function pintarModo() { $("ocultas").setAttribute("aria-pressed", S.ocultas); }
+$("ocultas").onclick = () => {
+ S.ocultas = !S.ocultas;
+ try { localStorage.setItem("cc-ocultas", S.ocultas ? "1" : "0"); } catch (e) {}
+ S.vistas = [];
+ pintarModo();
+ pintarMesa();
+};
 
 function start(d) {
- if (d && Array.isArray(d.mesa)) S.mesa = d.mesa.filter(id => byId[id]);
+ if (d && Array.isArray(d.mesa)) {
+  S.mesa = d.mesa.filter(id => byId[id]);
+  if (Array.isArray(d.vistas)) S.vistas = d.vistas;
+  if (typeof d.cambios === "number") S.cambios = d.cambios;
+  if (typeof d.tiempo === "number") { S.tiempo = d.tiempo; S.corre = !!d.corre; }
+  if (typeof d.ocultas === "boolean") S.ocultas = d.ocultas;
+ }
+ pintarModo();
+ pintarReloj();
  pintarMesa();
  vista(location.hash === "#biblioteca" ? "biblioteca" : "jugar");
  if (d && d.contando && S.mesa.length) { S.pag = d.pag | 0; abrirHistoria(); }
 }
-window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando }));
+window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, ocultas: S.ocultas }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
