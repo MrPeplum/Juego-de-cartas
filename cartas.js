@@ -74,4 +74,12 @@ window.CARTAS = [
   { id: "torre-futurista", tipo: "lugar", nombre: "Torre futurista", coleccion: "Superhéroes", img: "cartas/torre-futurista.jpg" },
   { id: "esferas-magicas", tipo: "objeto", nombre: "Esferas mágicas", coleccion: "Superhéroes", img: "cartas/esferas-magicas.jpg" },
   { id: "capa-encantada", tipo: "objeto", nombre: "Capa encantada", coleccion: "Superhéroes", img: "cartas/capa-encantada.jpg" },
+
+  // Los abuelos
+  { id: "abu-jose", tipo: "principal", nombre: "Abu Jose", coleccion: "Los abuelos", img: "cartas/abu-jose.jpg" },
+  { id: "abu-claudia", tipo: "secundario", nombre: "Abu Claudia", coleccion: "Los abuelos", img: "cartas/abu-claudia.jpg" },
+  { id: "casa-de-golosinas", tipo: "lugar", nombre: "Casa de golosinas", coleccion: "Los abuelos", img: "cartas/casa-de-golosinas.jpg" },
+  { id: "lago-con-animales", tipo: "lugar", nombre: "Lago con animales", coleccion: "Los abuelos", img: "cartas/lago-con-animales.jpg" },
+  { id: "escoba-magica", tipo: "objeto", nombre: "Escoba mágica", coleccion: "Los abuelos", img: "cartas/escoba-magica.jpg" },
+  { id: "paella-valenciana", tipo: "objeto", nombre: "Paella valenciana", coleccion: "Los abuelos", img: "cartas/paella-valenciana.jpg" },
 ];
