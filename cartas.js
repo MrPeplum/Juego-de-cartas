@@ -42,4 +42,20 @@ window.CARTAS = [
   { id: "casa-encantada", tipo: "lugar", nombre: "Casa encantada", coleccion: "Misterio", img: "cartas/casa-encantada.jpg" },
   { id: "pasadizo-secreto", tipo: "lugar", nombre: "Pasadizo secreto tenebroso", coleccion: "Misterio", img: "cartas/pasadizo-secreto.jpg" },
   { id: "antorcha", tipo: "objeto", nombre: "Antorcha", coleccion: "Misterio", img: "cartas/antorcha.jpg" },
+
+  // Fondo del mar
+  { id: "buzo-explorador-leo", tipo: "principal", nombre: "Buzo explorador Leo", coleccion: "Fondo del mar", img: "cartas/buzo-explorador-leo.jpg" },
+  { id: "pulpo-gigante", tipo: "secundario", nombre: "Pulpo gigante", coleccion: "Fondo del mar", img: "cartas/pulpo-gigante.jpg" },
+  { id: "barco-hundido", tipo: "lugar", nombre: "Barco hundido", coleccion: "Fondo del mar", img: "cartas/barco-hundido.jpg" },
+  { id: "cueva-de-coral", tipo: "lugar", nombre: "Cueva de coral", coleccion: "Fondo del mar", img: "cartas/cueva-de-coral.jpg" },
+  { id: "cofre-del-tesoro", tipo: "objeto", nombre: "Cofre del tesoro", coleccion: "Fondo del mar", img: "cartas/cofre-del-tesoro.jpg" },
+  { id: "submarino", tipo: "objeto", nombre: "Submarino", coleccion: "Fondo del mar", img: "cartas/submarino.jpg" },
+
+  // Bomberos
+  { id: "bombero-leo", tipo: "principal", nombre: "Bombero Leo", coleccion: "Bomberos", img: "cartas/bombero-leo.jpg" },
+  { id: "dragon-de-fuego", tipo: "secundario", nombre: "Dragón de fuego", coleccion: "Bomberos", img: "cartas/dragon-de-fuego.jpg" },
+  { id: "parque-de-bomberos", tipo: "lugar", nombre: "Parque de bomberos", coleccion: "Bomberos", img: "cartas/parque-de-bomberos.jpg" },
+  { id: "volcan-en-erupcion", tipo: "lugar", nombre: "Volcán en erupción", coleccion: "Bomberos", img: "cartas/volcan-en-erupcion.jpg" },
+  { id: "manguera-de-agua", tipo: "objeto", nombre: "Manguera de agua", coleccion: "Bomberos", img: "cartas/manguera-de-agua.jpg" },
+  { id: "hacha-de-bombero", tipo: "objeto", nombre: "Hacha de bombero", coleccion: "Bomberos", img: "cartas/hacha-de-bombero.jpg" },
 ];
