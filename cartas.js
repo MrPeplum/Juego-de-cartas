@@ -90,4 +90,12 @@ window.CARTAS = [
   { id: "ciudad-de-superheroes", tipo: "lugar", nombre: "Ciudad de superhéroes", coleccion: "Héroes y villanos", img: "cartas/ciudad-de-superheroes.jpg" },
   { id: "castillo-de-villanos", tipo: "lugar", nombre: "Castillo de villanos", coleccion: "Héroes y villanos", img: "cartas/castillo-de-villanos.jpg" },
   { id: "carcel-de-villanos", tipo: "lugar", nombre: "Cárcel de villanos", coleccion: "Héroes y villanos", img: "cartas/carcel-de-villanos.jpg" },
+
+  // Magos y princesas
+  { id: "mago-abel", tipo: "principal", nombre: "Mago Abel", coleccion: "Magos y princesas", img: "cartas/mago-abel.jpg" },
+  { id: "lara-cambiaformas", tipo: "secundario", nombre: "Lara cambiaformas", coleccion: "Magos y princesas", img: "cartas/lara-cambiaformas.jpg" },
+  { id: "princesa-victoria", tipo: "secundario", nombre: "Princesa Victoria", coleccion: "Magos y princesas", img: "cartas/princesa-victoria.jpg" },
+  { id: "castillo-de-la-princesa", tipo: "lugar", nombre: "Castillo de la princesa", coleccion: "Magos y princesas", img: "cartas/castillo-de-la-princesa.jpg" },
+  { id: "escuela-de-magos", tipo: "lugar", nombre: "Escuela de magos", coleccion: "Magos y princesas", img: "cartas/escuela-de-magos.jpg" },
+  { id: "baston-magico", tipo: "objeto", nombre: "Bastón mágico", coleccion: "Magos y princesas", img: "cartas/baston-magico.jpg" },
 ];
