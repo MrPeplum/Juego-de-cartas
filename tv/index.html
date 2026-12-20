@@ -60,6 +60,10 @@ h1,h2,p{margin:0}
 .pill.fin{background:#ff7a59;color:#fff}
 .pill.peq{font-size:2.6vh;color:#fff;opacity:.8}
 #aviso{position:absolute;top:2.5vh;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#ff7a59;padding:1vh 4vh;border-radius:99px;font-size:5vh;z-index:6}
+.escoger{text-align:center;-webkit-animation:entra .5s both;animation:entra .5s both}
+.escoger h2{font-size:8vh;color:#ffd34d;line-height:1}
+.escoger p{font-size:3.4vh;opacity:.85;margin:1.2vh 0 3vh}
+.tres .slot{display:inline-block;margin:0 1.6vw}
 #estado{position:absolute;left:3vw;bottom:2.5vh;font-size:2.4vh;opacity:.7}
 </style>
 </head>
@@ -132,6 +136,7 @@ h1,h2,p{margin:0}
     if (E.contando && mesa.length) k = "historia|" + E.modo + "|" + mesa.join() + "|" + E.pag;
     else if (v === "jugar" && mesa.length) k = "mesa|" + E.modo + "|" + mesa.join();
     else if (v === "elegir") k = "elegir|" + (E.elegidas || 0);
+    else if (v === "escoger" && E.escoger && E.escoger.opciones) k = "escoger|" + E.escoger.opciones.join() + "|" + (E.escoger.elegidas || []).length;
     else k = "portada|" + v;
 
     if (k === clave) {
@@ -159,6 +164,12 @@ h1,h2,p{margin:0}
           h += '<div class="slot" style="width:' + t + "px;height:" + t + 'px"><span class="n baloo">' + (j + 1) + "</span>" + carta(mesa[j], !visible(mesa[j])) + "</div>";
         }
         h += "</div>";
+      } else if (k.indexOf("escoger") === 0) {
+        var G = E.escoger, ops = G.opciones, NT = { principal: "un personaje principal", secundario: "un personaje secundario", lugar: "un lugar", objeto: "un objeto" };
+        var tt = Math.floor(Math.min(window.innerWidth * 0.27, window.innerHeight * 0.6));
+        h = '<div class="escoger"><h2 class="baloo">Elige ' + (NT[G.tipo] || "una carta") + "</h2><p>Carta " + ((G.elegidas || []).length + 1) + " de " + (G.total || 8) + '</p><div class="tres">';
+        for (var q = 0; q < ops.length; q++) h += '<div class="slot" style="width:' + tt + "px;height:" + tt + 'px">' + carta(ops[q], false) + "</div>";
+        h += "</div></div>";
       } else if (k.indexOf("elegir") === 0) {
         var n = E.elegidas || 0;
         h = '<div class="portada"><img src="cartas/dorso.jpg" alt=""><h2 class="baloo">Eligiendo cartas…' + (n ? " (" + n + ")" : "") + "</h2></div>";

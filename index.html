@@ -120,8 +120,22 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .lobby img{width:min(88vw,520px,calc((100dvh - 250px) * 1.08));display:block;border-radius:28px;filter:drop-shadow(0 14px 0 #0003) drop-shadow(0 20px 30px #0005);animation:flota 4s ease-in-out infinite}
 @keyframes flota{50%{transform:translateY(-10px) rotate(-1deg)}}
 .titulo{text-align:center;font-size:clamp(32px,5vw,48px);color:var(--sun);margin:8px 0 22px}
-.modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.4vw,24px)}
+.modos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2.4vw,24px)}
+@media(max-width:1100px){.modos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.modos{grid-template-columns:minmax(0,1fr)}}
+.modo .pic img.sel{outline:4px solid var(--sun);outline-offset:2px}
+/* elige 1 de 3 */
+.escoger h1{font-size:clamp(30px,5vw,46px);color:var(--sun);text-align:center}
+.paso{text-align:center;font-weight:700;opacity:.9;margin:4px 0 18px}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3vw,28px);max-width:980px;margin:0 auto}
+.tres button{background:none;padding:0;border-radius:22px;transition:transform .15s;animation:deal .45s both}
+.tres button:hover{transform:translateY(-6px)}
+.tres button:active{transform:scale(.95)}
+.tres img{width:100%;display:block;border-radius:22px;filter:drop-shadow(0 6px 0 #0003)}
+@media(max-width:600px){.tres{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tres button:last-child{grid-column:1/-1;width:50%;justify-self:center}}
+.mazo{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.mazo span{width:56px;height:56px;border-radius:12px;background:#ffffff1f;border:2px dashed #ffffff40}
+.mazo img{width:56px;height:56px;border-radius:12px;display:block}
 .modo{background:var(--deep);border-radius:28px;padding:18px 18px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-shadow:0 6px 0 #0003;border:4px solid transparent;transition:transform .15s}
 .modo:hover{transform:translateY(-4px);border-color:var(--sun)}
 .modo .pic{position:relative;width:min(100%,240px);aspect-ratio:1}
@@ -178,11 +192,22 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
    <div class="pic"><img src="cartas/dorso.jpg" alt="" style="left:0;top:14%;transform:rotate(-10deg)"><img src="cartas/dorso.jpg" alt="" style="right:0;top:14%;transform:rotate(10deg)"><img src="cartas/dorso.jpg" alt="" style="left:19%;top:4%"></div>
    <div class="t"><h2>Cartas ocultas</h2><p>Salen 8 cartas al azar boca abajo. ¡Dadles la vuelta una a una!</p></div>
   </button>
+  <button class="modo" data-modo="escoger">
+   <div class="pic"><img src="cartas/castillo-de-dragones.jpg" alt="" style="left:0;top:30%;width:38%"><img class="sel" src="cartas/dragon-bueno.jpg" alt="" style="left:31%;top:20%;width:38%;z-index:2;transform:scale(1.12)"><img src="cartas/cueva-escondida.jpg" alt="" style="right:0;top:30%;width:38%"></div>
+   <div class="t"><h2>Elige 1 de 3</h2><p>Salen 3 cartas y te quedas con una, hasta completar las 8 de la historia.</p></div>
+  </button>
   <button class="modo" data-modo="elegir">
    <div class="pic"><img src="cartas/hada.jpg" alt="" style="left:0;top:0;width:48%"><img src="cartas/troll.jpg" alt="" style="right:0;top:0;width:48%"><img src="cartas/bosque-de-hadas.jpg" alt="" style="left:0;bottom:0;width:48%"><img src="cartas/varita-magica.jpg" alt="" style="right:0;bottom:0;width:48%"></div>
    <div class="t"><h2>Elegir yo las cartas</h2><p>Escoge de la biblioteca las cartas que quieras para tu historia.</p></div>
   </button>
  </div>
+</main>
+
+<main id="vEscoger" class="escoger" hidden>
+ <h1 id="escogerTitulo"></h1>
+ <p class="paso" id="escogerPaso"></p>
+ <div class="tres" id="tres"></div>
+ <div class="mazo" id="mazo"></div>
 </main>
 
 <main id="vJugar" hidden>
@@ -371,7 +396,7 @@ function pintarMesa(animar) {
    </div>`;
   }).join("");
  }
- $("otra").textContent = S.modo === "elegir" ? "Elegir otras cartas" : "Repartir otras cartas";
+ $("otra").textContent = S.modo === "elegir" ? "Elegir otras cartas" : S.modo === "escoger" ? "Volver a escoger" : "Repartir otras cartas";
  $("pista").textContent = (S.modo === "ocultas" && S.mesa.some(id => !visible(id)) ? "Toca una carta para darle la vuelta. " : "")
     + "Arrastra las cartas para ordenarlas (o toca una y luego otra para cambiarlas de sitio). "
     + (S.cambios > 0 ? `Puedes cambiar ${S.cambios === 1 ? "1 carta más" : S.cambios + " cartas"} con el botón redondo.` : "Ya no quedan cambios en este juego.");
@@ -500,7 +525,7 @@ $("prev").onclick = () => ir(S.pag - 1);
 $("next").onclick = () => ir(S.pag + 1);
 $("salir").onclick = cerrarHistoria;
 $("reel").addEventListener("click", e => {
- if (e.target.id === "otraFin") { cerrarHistoria(); if (S.modo === "elegir") { S.elegidas = []; vista("elegir"); } else { repartir(); scrollTo(0, 0); } return; }
+ if (e.target.id === "otraFin") { cerrarHistoria(); otraVez(); scrollTo(0, 0); return; }
  voltear(e.target.closest(".flip"));
 });
 addEventListener("keydown", e => {
@@ -561,14 +586,64 @@ $("elegirJugar").onclick = () => {
  vista("jugar");
 };
 
-const ATRAS = { modos: "inicio", jugar: "modos", elegir: "modos" };
+const ATRAS = { modos: "inicio", jugar: "modos", elegir: "modos", escoger: "modos" };
+
+/* elige 1 de 3: salen 3 cartas de un tipo y te quedas con una, hasta tener 8 */
+const NOMBRE_TIPO = { principal: "un personaje principal", secundario: "un personaje secundario", lugar: "un lugar", objeto: "un objeto" };
+function empezarEscoger() {
+ const tipos = [];
+ for (let i = 0; i < 2; i++) tipos.push("principal", ...(Math.random() < .5 ? ["secundario", "lugar"] : ["lugar", "secundario"]), "objeto");
+ S.draft = { tipos, elegidas: [], vistas: [], opciones: [] };
+ nuevasOpciones();
+ vista("escoger");
+}
+function nuevasOpciones() {
+ const d = S.draft, t = d.tipos[d.elegidas.length];
+ const libres = C.filter(c => c.tipo === t && !d.elegidas.includes(c.id));
+ const sinVer = libres.filter(c => !d.vistas.includes(c.id));
+ let op = barajar(sinVer).slice(0, 3);
+ if (op.length < 3) op = op.concat(barajar(libres.filter(c => !op.includes(c))).slice(0, 3 - op.length));
+ d.opciones = op.map(c => c.id);
+ d.vistas.push(...d.opciones);
+}
+function pintarEscoger() {
+ const d = S.draft;
+ if (!d) return;
+ const n = d.elegidas.length, t = d.tipos[n];
+ $("escogerTitulo").textContent = `Elige ${NOMBRE_TIPO[t]}`;
+ $("escogerPaso").textContent = `Carta ${n + 1} de ${d.tipos.length}`;
+ $("tres").innerHTML = d.opciones.map((id, i) => `<button data-escoge="${esc(id)}" style="animation-delay:${i * 110}ms" aria-label="${esc(byId[id].nombre)}"><img src="${esc(byId[id].img)}" alt="${esc(byId[id].nombre)}"></button>`).join("");
+ $("mazo").innerHTML = d.tipos.map((_, i) => d.elegidas[i] ? `<img src="${esc(byId[d.elegidas[i]].img)}" alt="${esc(byId[d.elegidas[i]].nombre)}">` : "<span></span>").join("");
+}
+$("tres").addEventListener("click", e => {
+ const b = e.target.closest("[data-escoge]");
+ const d = S.draft;
+ if (!b || !d) return;
+ d.elegidas.push(b.dataset.escoge);
+ if (d.elegidas.length >= d.tipos.length) {
+  const lista = d.elegidas.slice();
+  S.draft = null;
+  repartir(lista);
+  vista("jugar");
+  return;
+ }
+ nuevasOpciones();
+ pintarEscoger();
+});
+function otraVez() {
+ if (S.modo === "elegir") { S.elegidas = []; vista("elegir"); }
+ else if (S.modo === "escoger") empezarEscoger();
+ else repartir();
+}
 let ultimaJuego = "inicio";
 function vista(v) {
  if (v === "jugar" && !S.mesa.length) v = "modos";
  if (v !== "biblioteca") ultimaJuego = v;
  const cambia = S.vista !== v;
  S.vista = v;
- for (const [id, n] of [["vInicio", "inicio"], ["vModos", "modos"], ["vElegir", "elegir"], ["vJugar", "jugar"]]) $(id).hidden = v !== n;
+ if (v === "escoger" && !S.draft) v = "modos";
+ for (const [id, n] of [["vInicio", "inicio"], ["vModos", "modos"], ["vElegir", "elegir"], ["vEscoger", "escoger"], ["vJugar", "jugar"]]) $(id).hidden = v !== n;
+ if (v === "escoger") pintarEscoger();
  if (v === "elegir") pintarElegir();
  $("volver").hidden = !ATRAS[v];
  if (cambia) scrollTo(0, 0);
@@ -589,11 +664,12 @@ $("vModos").addEventListener("click", e => {
  if (!b) return;
  S.modo = b.dataset.modo;
  if (S.modo === "elegir") { S.elegidas = []; vista("elegir"); }
+ else if (S.modo === "escoger") empezarEscoger();
  else { repartir(); vista("jugar"); }
 });
 
 $("empezar").onclick = () => vista("modos");
-$("otra").onclick = () => { if (S.modo === "elegir") { S.elegidas = []; vista("elegir"); } else repartir(); };
+$("otra").onclick = otraVez;
 $("contar").onclick = () => { prepararAudio(); S.pag = 0; abrirHistoria(); };
 
 /* ver en la tele: el móvil manda el estado y la tele lo dibuja (tele.js + tv/) */
@@ -625,7 +701,8 @@ function desconectarTele() {
  pintarTele();
 }
 function estadoTele() {
- return { v: 1, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista, modo: S.modo, mesa: S.mesa, vistas: S.vistas, pag: S.pag, contando: S.contando, tiempo: S.tiempo, corre: S.corre, elegidas: S.elegidas.length };
+ return { v: 1, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista, modo: S.modo, mesa: S.mesa, vistas: S.vistas, pag: S.pag, contando: S.contando, tiempo: S.tiempo, corre: S.corre, elegidas: S.elegidas.length,
+  escoger: S.draft ? { opciones: S.draft.opciones, elegidas: S.draft.elegidas, total: S.draft.tipos.length, tipo: S.draft.tipos[S.draft.elegidas.length] } : null };
 }
 setInterval(() => {
  if (!tele || teleEst !== "conectado") return;
@@ -655,16 +732,17 @@ function start(d) {
   if (Array.isArray(d.descartadas)) S.descartadas = d.descartadas;
   if (typeof d.cambios === "number") S.cambios = d.cambios;
   if (typeof d.tiempo === "number") { S.tiempo = d.tiempo; S.corre = !!d.corre; }
-  if (["azar", "ocultas", "elegir"].includes(d.modo)) S.modo = d.modo;
+  if (["azar", "ocultas", "elegir", "escoger"].includes(d.modo)) S.modo = d.modo;
  }
  if (d && Array.isArray(d.elegidas)) S.elegidas = d.elegidas.filter(id => byId[id]);
  pintarReloj();
  if (S.mesa.length) pintarMesa();
- const previa = ["inicio", "modos", "elegir", "jugar"].includes(d?.vista) ? d.vista : "inicio";
+ if (d && d.draft && Array.isArray(d.draft.tipos)) { S.draft = d.draft; if (d.modo === "escoger") S.modo = "escoger"; }
+ const previa = ["inicio", "modos", "elegir", "escoger", "jugar"].includes(d?.vista) ? d.vista : "inicio";
  if (location.hash === "#biblioteca") { ultimaJuego = previa; vista("biblioteca"); } else vista(previa);
  if (d && d.contando && S.mesa.length) { S.pag = d.pag | 0; abrirHistoria(); }
 }
-window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, descartadas: S.descartadas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, modo: S.modo, elegidas: S.elegidas, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista }));
+window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, descartadas: S.descartadas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, modo: S.modo, elegidas: S.elegidas, draft: S.draft, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
