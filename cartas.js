@@ -48,7 +48,6 @@ window.CARTAS = [
   { id: "pulpo-gigante", tipo: "secundario", nombre: "Pulpo gigante", coleccion: "Fondo del mar", img: "cartas/pulpo-gigante.jpg" },
   { id: "barco-hundido", tipo: "lugar", nombre: "Barco hundido", coleccion: "Fondo del mar", img: "cartas/barco-hundido.jpg" },
   { id: "cueva-de-coral", tipo: "lugar", nombre: "Cueva de coral", coleccion: "Fondo del mar", img: "cartas/cueva-de-coral.jpg" },
-  { id: "cofre-del-tesoro", tipo: "objeto", nombre: "Cofre del tesoro", coleccion: "Fondo del mar", img: "cartas/cofre-del-tesoro.jpg" },
   { id: "submarino", tipo: "objeto", nombre: "Submarino", coleccion: "Fondo del mar", img: "cartas/submarino.jpg" },
 
   // Bomberos
