@@ -82,4 +82,12 @@ window.CARTAS = [
   { id: "lago-con-animales", tipo: "lugar", nombre: "Lago con animales", coleccion: "Los abuelos", img: "cartas/lago-con-animales.jpg" },
   { id: "escoba-magica", tipo: "objeto", nombre: "Escoba mágica", coleccion: "Los abuelos", img: "cartas/escoba-magica.jpg" },
   { id: "paella-valenciana", tipo: "objeto", nombre: "Paella valenciana", coleccion: "Los abuelos", img: "cartas/paella-valenciana.jpg" },
+
+  // Héroes y villanos
+  { id: "cristian", tipo: "principal", nombre: "Cristian", coleccion: "Héroes y villanos", img: "cartas/cristian.jpg" },
+  { id: "fernando", tipo: "secundario", nombre: "Fernando", coleccion: "Héroes y villanos", img: "cartas/fernando.jpg" },
+  { id: "hombre-lagarto", tipo: "secundario", nombre: "Hombre lagarto", coleccion: "Héroes y villanos", img: "cartas/hombre-lagarto.jpg" },
+  { id: "ciudad-de-superheroes", tipo: "lugar", nombre: "Ciudad de superhéroes", coleccion: "Héroes y villanos", img: "cartas/ciudad-de-superheroes.jpg" },
+  { id: "castillo-de-villanos", tipo: "lugar", nombre: "Castillo de villanos", coleccion: "Héroes y villanos", img: "cartas/castillo-de-villanos.jpg" },
+  { id: "carcel-de-villanos", tipo: "lugar", nombre: "Cárcel de villanos", coleccion: "Héroes y villanos", img: "cartas/carcel-de-villanos.jpg" },
 ];
