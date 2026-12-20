@@ -13,7 +13,7 @@ body{background:#1f4fa3;color:#fff;font-family:Nunito,sans-serif;
  background-size:420px 380px}
 h1,h2,p{margin:0}
 .baloo{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800}
-#app{position:absolute;top:0;left:0;right:0;bottom:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+#app{position:absolute;top:9vh;left:0;right:0;bottom:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
 .sol{color:#ffd34d}
 /* espera */
 .espera{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
@@ -44,7 +44,7 @@ h1,h2,p{margin:0}
 @-webkit-keyframes entra{from{opacity:0;-webkit-transform:translateX(8vw)}}
 @keyframes entra{from{opacity:0;transform:translateX(8vw)}}
 .frase{font-size:8vh;color:#ffd34d;margin-bottom:2.5vh;line-height:1}
-.grande{width:72vh;height:72vh}
+.grande{width:66vh;height:66vh}
 .fin{font-size:26vh;color:#ffd34d;line-height:1}
 .dots{margin-top:2.5vh}
 .dots i{display:inline-block;width:1.8vh;height:1.8vh;border-radius:50%;background:rgba(255,255,255,.3);margin:0 .7vh}
@@ -54,6 +54,8 @@ h1,h2,p{margin:0}
 /* barra superior */
 #esquina{position:absolute;top:2.5vh;right:3vw;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;z-index:5}
 #esquina span{margin-left:2vw}
+#reloj{position:absolute;top:2.5vh;left:3vw;z-index:5}
+#despierta{position:absolute;left:0;bottom:0;width:4px;height:4px;opacity:.02;pointer-events:none}
 .pill{background:rgba(255,255,255,.16);border-radius:99px;padding:.6vh 2.6vh;font-size:4.4vh;color:#ffd34d}
 .pill.fin{background:#ff7a59;color:#fff}
 .pill.peq{font-size:2.6vh;color:#fff;opacity:.8}
@@ -63,7 +65,9 @@ h1,h2,p{margin:0}
 </head>
 <body>
 <div id="app"></div>
+<div id="reloj"></div>
 <div id="esquina"></div>
+<video id="despierta" src="tv/despierta.mp4" muted loop playsinline autoplay></video>
 <div id="aviso" class="baloo" style="display:none">¡Se acabó el tiempo!</div>
 <div id="estado"></div>
 
@@ -116,7 +120,7 @@ h1,h2,p{margin:0}
     var cols = n <= 4 ? n : n <= 8 ? 4 : n <= 12 ? 6 : 7;
     var filas = Math.ceil(n / cols);
     var porAncho = (window.innerWidth * 0.92) / cols - window.innerHeight * 0.032;
-    var porAlto = (window.innerHeight * 0.86) / filas - window.innerHeight * 0.032;
+    var porAlto = (window.innerHeight * 0.8) / filas - window.innerHeight * 0.032;
     return Math.floor(Math.min(porAncho, porAlto));
   }
 
@@ -173,16 +177,17 @@ h1,h2,p{margin:0}
     return s;
   }
   function pintarReloj() {
-    var h = "";
+    var h = "", r = "";
     var enJuego = E && (E.vista === "jugar" || E.contando) && (E.mesa || []).length;
     var s = segundos();
     if (enJuego) {
       var mm = Math.floor(s / 60), ss = s % 60;
-      h += '<span class="pill baloo' + (s <= 0 ? " fin" : "") + '">' + mm + ":" + (ss < 10 ? "0" : "") + ss + "</span>";
+      r = '<span class="pill baloo' + (s <= 0 ? " fin" : "") + '">' + mm + ":" + (ss < 10 ? "0" : "") + ss + "</span>";
       if (E.contando && E.pag < E.mesa.length) h += '<span class="pill baloo">' + ((E.pag | 0) + 1) + " de " + E.mesa.length + "</span>";
     }
     if (E) h += '<span class="pill peq">Código ' + sala + "</span>";
     if ($("esquina").innerHTML !== h) $("esquina").innerHTML = h;
+    if ($("reloj").innerHTML !== r) $("reloj").innerHTML = r;
     $("aviso").style.display = enJuego && s <= 0 ? "block" : "none";
   }
 
@@ -198,6 +203,24 @@ h1,h2,p{margin:0}
 
   pintarEspera();
   setInterval(pintarReloj, 1000);
+
+  // Que la tele no se apague ni ponga el salvapantallas mientras jugamos:
+  // un vídeo diminuto en bucle (las teles no se duermen con un vídeo en marcha)
+  // y, si el navegador lo permite, el bloqueo de pantalla encendida.
+  var video = $("despierta");
+  function mantenerDespierta() {
+    try { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    try {
+      if (navigator.wakeLock && navigator.wakeLock.request && document.visibilityState === "visible") {
+        navigator.wakeLock.request("screen").catch(function () {});
+      }
+    } catch (e) {}
+  }
+  mantenerDespierta();
+  setInterval(function () { if (video.paused) mantenerDespierta(); }, 20000);
+  document.addEventListener("visibilitychange", mantenerDespierta);
+  document.addEventListener("keydown", mantenerDespierta);
+  document.addEventListener("click", mantenerDespierta);
   var tRes;
   window.addEventListener("resize", function () { clearTimeout(tRes); tRes = setTimeout(function () { clave = ""; pintar(); }, 200); });
 })();
