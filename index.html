@@ -11,7 +11,7 @@
 :root{color-scheme:light dark;
  --bg:light-dark(#1f4fa3,#0f2149);--deep:light-dark(#173d82,#0a1733);
  --ink:#fff;--sun:#ffd34d;--coral:#ff7a59;--paper:light-dark(#fff8e7,#1b2a4d);--pink:#ff9ec4;
- --principal:#6aa7e0;--secundario:#f2935f;--lugar:#a88ad6;--objeto:#e9c24a}
+ --principal:#6aa7e0;--secundario:#f2935f;--lugar:#a88ad6;--objeto:#e9c24a;--problema:#ef7d6d;--j0:#1fb39f;--j1:#e2559c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -142,7 +142,42 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .modo .pic img{position:absolute;width:62%;border-radius:14px;filter:drop-shadow(0 5px 0 #0003)}
 .modo h2{font-size:clamp(26px,3vw,34px);color:var(--sun)}
 .modo p{margin:0;opacity:.9;font-size:16px}
-@media(max-width:760px){.modo{flex-direction:row;text-align:start}.modo .pic{width:110px;flex:none}.modo div.t{flex:1}}
+@media(max-width:760px){.modo{flex-direction:row;text-align:start;padding:12px}.modo .pic{width:96px;flex:none}.modo div.t{flex:1}}
+.modo small{display:block;margin-top:6px;font-weight:700;color:var(--sun);font-size:14px}
+/* por turnos */
+.jugadores{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:0 0 18px;font:800 22px "Baloo 2",sans-serif}
+.jugadores input{font:800 19px "Baloo 2",sans-serif;width:min(9em,33vw);border:0;border-radius:999px;padding:6px 16px;color:#fff;text-align:center}
+@media(max-width:480px){.jugadores .jt{display:none}}
+.jugadores input::placeholder{color:#ffffffb0}
+.j0{background:var(--j0)!important}.j1{background:var(--j1)!important}
+.mesa.turnos{row-gap:clamp(34px,5vw,44px)}
+.slot .dueno{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);padding:1px 14px;border-radius:999px;font:800 16px/1.5 "Baloo 2",sans-serif;color:#fff;z-index:2;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 0 #0003}
+.turno{display:inline-block;padding:2px 20px;border-radius:999px;font:800 clamp(20px,3.6vw,28px) "Baloo 2",sans-serif;color:#fff;box-shadow:0 3px 0 #0003}
+/* a ciegas */
+.slot.entele::after{content:"📺";position:absolute;bottom:-10px;right:-6px;font-size:30px;z-index:2}
+.page.entele p::after{content:" 📺"}
+/* carta sorpresa */
+.page.magia .flip{animation:magia 1.1s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes magia{from{transform:rotateY(180deg) scale(.05)}}
+.page.magia p{animation:deal .6s both}
+/* ruleta */
+.ruleta h1,.mundosV h1{font-size:clamp(30px,5vw,46px);color:var(--sun);text-align:center}
+.rodillos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2.5vw,24px);max-width:900px;margin:18px auto}
+.rodillo{background:var(--deep);border-radius:24px;padding:clamp(6px,1.4vw,12px);text-align:center;box-shadow:inset 0 0 0 4px #ffffff22;transition:box-shadow .3s}
+.rodillo span{display:inline-block;padding:0 12px;border-radius:999px;font:800 clamp(14px,2.6vw,20px)/1.6 "Baloo 2",sans-serif;color:#2a1d00;margin-bottom:8px}
+.ventana{border-radius:16px;overflow:hidden;aspect-ratio:1}
+.ventana img{width:100%;height:100%;object-fit:contain;display:block;border-radius:16px}
+.rodillo.gira img{filter:blur(1.2px);animation:baja .1s linear infinite}
+@keyframes baja{from{transform:translateY(-10%)}to{transform:translateY(10%)}}
+.rodillo.cae{box-shadow:inset 0 0 0 5px var(--sun)}
+.rodillo.cae img{animation:cae .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes cae{from{transform:translateY(-30%)}}
+/* mundos */
+.mundos .mini{display:grid;grid-template-columns:1fr 1fr;gap:4px;aspect-ratio:1;background:#ffffff14;border-radius:18px;padding:6px;transition:transform .15s}
+.mundos .mini img{aspect-ratio:1;border-radius:10px}
+.mundos small{font:800 19px "Baloo 2",sans-serif;opacity:1!important}
+.elegir .mundos button[aria-pressed=true] img{outline:none}
+.mundos button[aria-pressed=true] .mini{outline:5px solid var(--sun);outline-offset:3px;transform:scale(.95)}
 .tele{display:inline-flex;align-items:center;gap:6px}
 .tele svg{width:20px;height:20px}
 .tele i{width:10px;height:10px;border-radius:50%;background:#ffffff66}
@@ -200,6 +235,30 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
    <div class="pic"><img src="cartas/hada.jpg" alt="" style="left:0;top:0;width:48%"><img src="cartas/troll.jpg" alt="" style="right:0;top:0;width:48%"><img src="cartas/bosque-de-hadas.jpg" alt="" style="left:0;bottom:0;width:48%"><img src="cartas/varita-magica.jpg" alt="" style="right:0;bottom:0;width:48%"></div>
    <div class="t"><h2>Elegir yo las cartas</h2><p>Escoge de la biblioteca las cartas que quieras para tu historia.</p></div>
   </button>
+  <button class="modo" data-modo="sorpresa">
+   <div class="pic"><img src="cartas/hada.jpg" alt="" style="left:0;top:14%;transform:rotate(-10deg)"><img src="cartas/bosque-de-hadas.jpg" alt="" style="right:0;top:14%;transform:rotate(10deg)"><img class="sel" src="cartas/dorso.jpg" alt="" style="left:19%;top:26%;transform:rotate(-4deg) scale(1.05)"></div>
+   <div class="t"><h2>Carta sorpresa</h2><p>Empezáis con 4 cartas y, mientras contáis… ¡aparece una carta sorpresa!</p></div>
+  </button>
+  <button class="modo" data-modo="ruleta">
+   <div class="pic"><img src="cartas/astronauta.jpg" alt="" style="left:0;top:30%;width:32%"><img src="cartas/rio.jpg" alt="" style="left:34%;top:30%;width:32%"><img src="cartas/varita-magica.jpg" alt="" style="right:0;top:30%;width:32%"></div>
+   <div class="t"><h2>Ruleta</h2><p>Gira la ruleta y párala: un personaje, un lugar y un objeto. ¡Historias cortitas!</p></div>
+  </button>
+  <button class="modo" data-modo="problema">
+   <div class="pic"><img src="cartas/granjero.jpg" alt="" style="left:0;top:14%;transform:rotate(-10deg)"><img src="cartas/escopeta.jpg" alt="" style="right:0;top:14%;transform:rotate(10deg)"><img src="cartas/problema-gran-tormenta.jpg" alt="" style="left:19%;top:4%"></div>
+   <div class="t"><h2>¡Hay un problema!</h2><p>Sale un problema al principio y la historia tiene que solucionarlo.</p></div>
+  </button>
+  <button class="modo" data-modo="turnos">
+   <div class="pic"><img class="j0" src="cartas/bombero-leo.jpg" alt="" style="left:0;top:8%;width:56%;transform:rotate(-8deg);outline:5px solid var(--j0)"><img src="cartas/dragon-de-fuego.jpg" alt="" style="right:0;bottom:8%;width:56%;transform:rotate(8deg);outline:5px solid var(--j1)"></div>
+   <div class="t"><h2>Por turnos</h2><p>Contad la historia entre dos: cada uno cuenta con sus cartas, por turnos.</p></div>
+  </button>
+  <button class="modo" data-modo="mundos">
+   <div class="pic"><img src="cartas/astronauta.jpg" alt="" style="left:0;top:0;width:48%"><img src="cartas/buzo-explorador-leo.jpg" alt="" style="right:0;top:0;width:48%"><img src="cartas/hada.jpg" alt="" style="left:0;bottom:0;width:48%"><img src="cartas/granjero.jpg" alt="" style="right:0;bottom:0;width:48%"></div>
+   <div class="t"><h2>Mundos</h2><p>Elige uno o dos mundos (espacio, mar, granja…) y salen cartas solo de ellos.</p></div>
+  </button>
+  <button class="modo" data-modo="ciegas" hidden>
+   <div class="pic"><img src="cartas/dorso.jpg" alt="" style="left:0;top:14%;transform:rotate(-10deg)"><img src="cartas/dorso.jpg" alt="" style="right:0;top:14%;transform:rotate(10deg)"><img src="cartas/dorso.jpg" alt="" style="left:19%;top:4%"></div>
+   <div class="t"><h2>A ciegas en la tele</h2><p>Las cartas solo se ven en la tele; el móvil hace de mando.</p><small>Necesita la tele conectada</small></div>
+  </button>
  </div>
 </main>
 
@@ -210,7 +269,21 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
  <div class="mazo" id="mazo"></div>
 </main>
 
+<main id="vRuleta" class="ruleta" hidden>
+ <h1>¡Gira la ruleta!</h1>
+ <div class="rodillos" id="rodillos"></div>
+ <div class="bar"><button class="big sun" id="girar">¡Girar!</button><button class="small" id="ruletaOtra" hidden>Girar otra vez</button></div>
+</main>
+
+<main id="vMundos" class="elegir mundosV" hidden>
+ <h1>Elige uno o dos mundos</h1>
+ <p class="hint" style="text-align:start">Toca un mundo para jugar solo con sus cartas, o dos para mezclarlos.</p>
+ <div class="lib mundos" id="mundosLista"></div>
+ <div class="pie"><button class="big sun" id="mundosJugar" disabled>Jugar</button></div>
+</main>
+
 <main id="vJugar" hidden>
+ <div class="jugadores" id="jugadores" hidden><span class="jt">Juegan</span> <input id="j0" class="j0" maxlength="14" placeholder="Jugador 1" aria-label="Nombre del jugador 1"> y <input id="j1" class="j1" maxlength="14" placeholder="Jugador 2" aria-label="Nombre del jugador 2"></div>
  <div class="mesa" id="mesa"></div>
  <div class="bar" id="barJuego">
   <button class="big sun" id="contar">¡Contar la historia!</button>
@@ -278,6 +351,7 @@ const TIPOS = [
  ["secundario", "Personajes secundarios"],
  ["lugar", "Lugares"],
  ["objeto", "Objetos"],
+ ["problema", "Problemas"],
 ];
 const FRASES = ["Había una vez…", "Un día…", "Entonces…", "De repente…", "Después…", "Pero…", "Así que…", "Y al final…"];
 const $ = id => document.getElementById(id);
@@ -285,14 +359,31 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const swapIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>';
 
 const CAMBIOS = 2, TIEMPO = 5 * 60;
-let S = { vista: "inicio", modo: "azar", elegidas: [], mesa: [], pag: 0, contando: false, vistas: [], descartadas: [], cambios: CAMBIOS, tiempo: TIEMPO, corre: false };
-const visible = id => S.modo !== "ocultas" || S.vistas.includes(id);
+let S = { vista: "inicio", modo: "azar", elegidas: [], mesa: [], pag: 0, contando: false, vistas: [], descartadas: [], cambios: CAMBIOS, tiempo: TIEMPO, corre: false, mundos: [], sorpresa: null, ruleta: null, jugadores: ["", ""] };
+try { const j = JSON.parse(localStorage.getItem("hi-jugadores")); if (Array.isArray(j)) S.jugadores = [String(j[0] || ""), String(j[1] || "")]; } catch (e) {}
+const visible = id => S.modo === "ciegas" ? false
+ : S.modo === "ocultas" || (S.sorpresa && id === S.sorpresa.id) ? S.vistas.includes(id) : true;
+const nombreJ = k => S.jugadores[k].trim() || `Jugador ${k + 1}`;
+function frase(i) {
+ const id = S.mesa[i], n = S.mesa.length;
+ if (S.sorpresa && id === S.sorpresa.id) return "¡Ha aparecido una carta sorpresa!";
+ if (byId[id]?.tipo === "problema") return i === 0 ? "Había una vez… ¡un problema!" : "Un día… ¡hubo un problema!";
+ if (i === n - 1 && i > 0) return S.modo === "problema" ? "Y al final lo arreglaron con…" : "Y al final…";
+ return FRASES[i] || "Y entonces…";
+}
 const reverso = '<div class="back"><img src="cartas/dorso.jpg" alt="Carta boca abajo: toca para darle la vuelta" draggable="false"></div>';
 function cara(c, oculta) {
  return `<div class="flip${oculta ? " oculta" : ""}" data-id="${esc(c.id)}"><img src="${esc(c.img)}" alt="${esc(c.nombre)}" draggable="false">${reverso}</div>`;
 }
 function voltear(el) {
  if (!el || !el.classList.contains("oculta")) return false;
+ if (S.modo === "ciegas") {
+  // a ciegas: se da la vuelta solo en la tele
+  if (S.vistas.includes(el.dataset.id)) return false;
+  S.vistas.push(el.dataset.id);
+  el.closest(".slot,.page")?.classList.add("entele");
+  return true;
+ }
  el.classList.remove("oculta");
  if (!S.vistas.includes(el.dataset.id)) S.vistas.push(el.dataset.id);
  return true;
@@ -327,6 +418,19 @@ function campana() {
   });
  } catch (e) {}
 }
+function notas(fs, paso, dur, vol) {
+ try {
+  const t = audio.currentTime;
+  fs.forEach((f, i) => {
+   const o = audio.createOscillator(), g = audio.createGain();
+   o.type = "triangle"; o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+   g.gain.setValueAtTime(0.0001, t + i * paso); g.gain.exponentialRampToValueAtTime(vol, t + i * paso + .01); g.gain.exponentialRampToValueAtTime(.0001, t + i * paso + dur);
+   o.start(t + i * paso); o.stop(t + i * paso + dur + .05);
+  });
+ } catch (e) {}
+}
+const magia = () => notas([1047, 1319, 1568, 2093, 2637], .08, .5, .2);
+const tic = fuerte => notas([fuerte ? 1568 : 880], 0, fuerte ? .25 : .05, fuerte ? .25 : .08);
 function prepararAudio() { try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {} }
 setInterval(() => {
  if (!S.corre) return;
@@ -345,19 +449,32 @@ document.addEventListener("click", e => {
 
 function barajar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+const COLECCIONES = [...new Set(C.map(c => c.coleccion))].filter(c => c !== "Problemas");
+const delMundo = () => S.modo === "mundos" && S.mundos.length ? C.filter(c => S.mundos.includes(c.coleccion)) : C;
 function repartir(elegidas) {
  let m = [];
+ S.sorpresa = null;
  if (Array.isArray(elegidas)) {
   m = elegidas.slice();
  } else {
   // orden inicial: principal, secundario y lugar (en orden al azar), objeto; y se repite
-  const saca = t => barajar(C.filter(c => c.tipo === t)).slice(0, 2).map(c => c.id);
+  const pool = delMundo();
+  const saca = t => barajar(pool.filter(c => c.tipo === t)).slice(0, 2).map(c => c.id);
   const [P, Sc, L, O] = TIPOS.map(([t]) => saca(t));
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < (S.modo === "sorpresa" ? 1 : 2); i++) {
    const medio = [Sc[i], L[i]].filter(Boolean);
    m.push(P[i], ...(Math.random() < .5 ? medio : medio.reverse()), O[i]);
   }
   m = m.filter(Boolean);
+  if (S.modo === "problema") {
+   const pr = barajar(C.filter(c => c.tipo === "problema"))[0];
+   if (pr) m.splice(1, 0, pr.id);
+  }
+  if (S.modo === "sorpresa") {
+   const sp = barajar(C.filter(c => c.tipo !== "problema" && !m.includes(c.id)))[0];
+   // aparece al pasar de la carta 2 o de la 3
+   if (sp) S.sorpresa = { id: sp.id, en: 1 + (Math.random() * Math.min(2, m.length - 1) | 0), salio: false };
+  }
  }
  S.mesa = m;
  S.pag = 0;
@@ -371,7 +488,8 @@ function repartir(elegidas) {
 
 function cambiar(i) {
  const actual = byId[S.mesa[i]];
- const delTipo = C.filter(c => c.tipo === actual.tipo && !S.mesa.includes(c.id));
+ const mismo = pool => pool.filter(c => c.tipo === actual.tipo && !S.mesa.includes(c.id));
+ const delTipo = mismo(delMundo()).length ? mismo(delMundo()) : mismo(C);
  // nunca vuelve a salir una carta que ya se quitó en esta partida (salvo que no quede otra)
  const nuevas = delTipo.filter(c => !S.descartadas.includes(c.id));
  const libres = nuevas.length ? nuevas : delTipo;
@@ -389,15 +507,21 @@ function pintarMesa(animar) {
   m.innerHTML = S.mesa.map((id, i) => {
    const c = byId[id];
    if (!c) return "";
-   return `<div class="slot${animar ? " deal" : ""}" data-i="${i}" style="animation-delay:${i * 90}ms">
+   return `<div class="slot${animar ? " deal" : ""}${S.modo === "ciegas" && S.vistas.includes(id) ? " entele" : ""}" data-i="${i}" style="animation-delay:${i * 90}ms">
     <span class="n">${i + 1}</span>
     ${cara(c, !visible(id))}
+    ${S.modo === "turnos" ? `<span class="dueno j${i % 2}">${esc(nombreJ(i % 2))}</span>` : ""}
     ${S.cambios > 0 ? `<button class="swap" data-swap="${i}" aria-label="Cambiar esta carta por otra">${swapIcon}</button>` : ""}
    </div>`;
   }).join("");
  }
- $("otra").textContent = S.modo === "elegir" ? "Elegir otras cartas" : S.modo === "escoger" ? "Volver a escoger" : "Repartir otras cartas";
- $("pista").textContent = (S.modo === "ocultas" && S.mesa.some(id => !visible(id)) ? "Toca una carta para darle la vuelta. " : "")
+ $("otra").textContent = S.modo === "elegir" ? "Elegir otras cartas" : S.modo === "escoger" ? "Volver a escoger" : S.modo === "ruleta" ? "Girar otra vez" : "Repartir otras cartas";
+ $("jugadores").hidden = S.modo !== "turnos";
+ m.classList.toggle("turnos", S.modo === "turnos");
+ $("pista").textContent = (S.modo === "ciegas" ? "Las cartas solo se ven en la tele. Toca una para darle la vuelta en la tele. "
+    : S.modo === "ocultas" && S.mesa.some(id => !visible(id)) ? "Toca una carta para darle la vuelta. "
+    : S.modo === "sorpresa" && S.sorpresa && !S.sorpresa.salio ? "¡Cuando estéis contando aparecerá una carta sorpresa! "
+    : S.modo === "turnos" ? "Cada uno cuenta las cartas de su color. " : "")
     + "Arrastra las cartas para ordenarlas (o toca una y luego otra para cambiarlas de sitio). "
     + (S.cambios > 0 ? `Puedes cambiar ${S.cambios === 1 ? "1 carta más" : S.cambios + " cartas"} con el botón redondo.` : "Ya no quedan cambios en este juego.");
 }
@@ -482,13 +606,27 @@ document.addEventListener("selectstart", e => { if (!e.target.closest?.("input")
 document.addEventListener("dragstart", e => e.preventDefault());
 
 /* contar la historia */
-function abrirHistoria() {
- const reel = $("reel");
- reel.innerHTML = S.mesa.map((id, i) => {
+function pintarReel() {
+ $("reel").innerHTML = S.mesa.map((id, i) => {
   const c = byId[id];
-  return `<div class="page"><p>${i === S.mesa.length - 1 && i > 0 ? "Y al final…" : (FRASES[i] || "Y entonces…")}</p>${cara(c, !visible(id))}</div>`;
+  const turno = S.modo === "turnos" ? `<span class="turno j${i % 2}">Turno de ${esc(nombreJ(i % 2))}</span>` : "";
+  return `<div class="page${S.modo === "ciegas" && S.vistas.includes(id) ? " entele" : ""}">${turno}<p>${esc(frase(i))}</p>${cara(c, !visible(id))}</div>`;
  }).join("") + `<div class="page fin"><h2>¡Fin!</h2><button class="big" id="otraFin">Otra historia</button></div>`;
  $("dots").innerHTML = S.mesa.map(() => "<i></i>").join("") + "<i></i>";
+}
+function aparecer() {
+ // carta sorpresa: se mete justo después de la carta en la que estábamos
+ const sp = S.sorpresa;
+ sp.salio = true;
+ const at = Math.min(sp.en + 1, S.mesa.length);
+ S.mesa.splice(at, 0, sp.id);
+ pintarReel();
+ $("reel").children[at].classList.add("magia");
+ magia();
+ ir(at, "instant");
+}
+function abrirHistoria() {
+ pintarReel();
  S.contando = true;
  if (S.tiempo > 0) S.corre = true;
  pintarReloj();
@@ -509,6 +647,8 @@ function ir(n, como) {
  marcar(n);
 }
 function marcar(n) {
+ const sp = S.sorpresa;
+ if (sp && !sp.salio && S.contando && n > sp.en) return aparecer();
  S.pag = n;
  const total = S.mesa.length;
  $("cnt").textContent = n < total ? `${n + 1} de ${total}` : "¡Fin!";
@@ -586,7 +726,111 @@ $("elegirJugar").onclick = () => {
  vista("jugar");
 };
 
-const ATRAS = { modos: "inicio", jugar: "modos", elegir: "modos", escoger: "modos" };
+const ATRAS = { modos: "inicio", jugar: "modos", elegir: "modos", escoger: "modos", ruleta: "modos", mundos: "modos" };
+
+/* por turnos: nombres de los dos jugadores */
+for (const k of [0, 1]) {
+ $("j" + k).value = S.jugadores[k];
+ $("j" + k).addEventListener("input", e => {
+  S.jugadores[k] = e.target.value;
+  try { localStorage.setItem("hi-jugadores", JSON.stringify(S.jugadores)); } catch (er) {}
+  document.querySelectorAll(`.slot .dueno.j${k}`).forEach(d => d.textContent = nombreJ(k));
+ });
+}
+
+/* mundos: jugar solo con las cartas de una o dos colecciones */
+function pintarMundos() {
+ $("mundosLista").innerHTML = COLECCIONES.map(col => {
+  const cs = C.filter(c => c.coleccion === col).slice(0, 4);
+  return `<button data-mundo="${esc(col)}" aria-pressed="${S.mundos.includes(col)}"><span class="mini">${cs.map(c => `<img src="${esc(c.img)}" alt="" loading="lazy">`).join("")}</span><small>${esc(col)}</small></button>`;
+ }).join("");
+ const n = S.mundos.length;
+ $("mundosJugar").disabled = !n;
+ $("mundosJugar").textContent = n === 2 ? "Jugar con los dos mundos" : n ? "Jugar con este mundo" : "Elige un mundo";
+}
+$("mundosLista").addEventListener("click", e => {
+ const b = e.target.closest("[data-mundo]");
+ if (!b) return;
+ const col = b.dataset.mundo, i = S.mundos.indexOf(col);
+ if (i >= 0) S.mundos.splice(i, 1);
+ else { S.mundos.push(col); if (S.mundos.length > 2) S.mundos.shift(); }
+ const y = scrollY;
+ pintarMundos();
+ scrollTo(0, y);
+});
+$("mundosJugar").onclick = () => { if (!S.mundos.length) return; repartir(); vista("jugar"); };
+
+/* ruleta: tres rodillos (personaje, lugar, objeto) que se paran uno a uno */
+const RTIPOS = ["principal", "lugar", "objeto"], RNOMBRE = ["Personaje", "Lugar", "Objeto"];
+let ruedas = [], frena = [], vuelta = 0, precargada = false;
+function pararRuedas() {
+ ruedas.forEach(clearInterval); ruedas = []; frena = []; vuelta++;
+ const R = S.ruleta;
+ if (R && R.girando) { R.girando = false; R.parados = [true, true, true]; }
+}
+function empezarRuleta() {
+ pararRuedas();
+ S.ruleta = { ids: [null, null, null], parados: [true, true, true], girando: false };
+ if (!precargada) { precargada = true; C.filter(c => RTIPOS.includes(c.tipo)).forEach(c => { new Image().src = c.img; }); }
+ vista("ruleta");
+}
+function pintarRuleta() {
+ const R = S.ruleta;
+ if (!R) return;
+ $("rodillos").innerHTML = RTIPOS.map((t, i) => `<div class="rodillo${R.parados[i] ? "" : " gira"}"><span style="background:var(--${t})">${RNOMBRE[i]}</span><div class="ventana"><img src="${R.ids[i] ? esc(byId[R.ids[i]].img) : "cartas/dorso.jpg"}" alt="${R.ids[i] ? esc(byId[R.ids[i]].nombre) : "Carta boca abajo"}"></div></div>`).join("");
+ botonRuleta();
+}
+function botonRuleta() {
+ const R = S.ruleta, listo = R.ids.every(Boolean) && R.parados.every(Boolean);
+ $("girar").textContent = R.girando ? "¡Para!" : listo ? "¡A contar!" : "¡Girar!";
+ $("ruletaOtra").hidden = !listo || R.girando;
+}
+function ponerImg(i) {
+ const img = $("rodillos").children[i]?.querySelector("img"), c = byId[S.ruleta.ids[i]];
+ if (img && c) { img.src = c.img; img.alt = c.nombre; }
+}
+function girar() {
+ const R = S.ruleta;
+ pararRuedas();
+ R.girando = true; R.parados = [false, false, false];
+ pintarRuleta();
+ RTIPOS.forEach((t, i) => {
+  const pool = barajar(C.filter(c => c.tipo === t));
+  let k = 0;
+  ruedas[i] = setInterval(() => { k = (k + 1) % pool.length; R.ids[i] = pool[k].id; ponerImg(i); }, 90);
+ });
+}
+function parar() {
+ const R = S.ruleta, i = R.parados.findIndex((p, j) => !p && !frena[j]);
+ if (i < 0) return;
+ frena[i] = true;
+ clearInterval(ruedas[i]);
+ const pool = C.filter(c => c.tipo === RTIPOS[i]), pausas = [110, 150, 200, 260, 340, 440], v = vuelta;
+ const paso = n => {
+  if (v !== vuelta) return;
+  if (n >= pausas.length) {
+   R.parados[i] = true; frena[i] = false;
+   tic(true);
+   const el = $("rodillos").children[i];
+   el?.classList.remove("gira"); el?.classList.add("cae");
+   if (R.parados.every(Boolean)) { R.girando = false; botonRuleta(); setTimeout(magia, 250); }
+   return;
+  }
+  R.ids[i] = barajar(pool.filter(c => c.id !== R.ids[i]))[0].id;
+  ponerImg(i); tic(false);
+  setTimeout(() => paso(n + 1), pausas[n]);
+ };
+ paso(0);
+}
+$("girar").onclick = () => {
+ prepararAudio();
+ const R = S.ruleta;
+ if (!R) return;
+ if (R.girando) parar();
+ else if (R.ids.every(Boolean)) { repartir(R.ids.slice()); vista("jugar"); }
+ else girar();
+};
+$("ruletaOtra").onclick = () => { prepararAudio(); girar(); };
 
 /* elige 1 de 3: salen 3 cartas de un tipo y te quedas con una, hasta tener 8 */
 const NOMBRE_TIPO = { principal: "un personaje principal", secundario: "un personaje secundario", lugar: "un lugar", objeto: "un objeto" };
@@ -633,6 +877,7 @@ $("tres").addEventListener("click", e => {
 function otraVez() {
  if (S.modo === "elegir") { S.elegidas = []; vista("elegir"); }
  else if (S.modo === "escoger") empezarEscoger();
+ else if (S.modo === "ruleta") { empezarRuleta(); girar(); }
  else repartir();
 }
 let ultimaJuego = "inicio";
@@ -642,8 +887,12 @@ function vista(v) {
  const cambia = S.vista !== v;
  S.vista = v;
  if (v === "escoger" && !S.draft) v = "modos";
- for (const [id, n] of [["vInicio", "inicio"], ["vModos", "modos"], ["vElegir", "elegir"], ["vEscoger", "escoger"], ["vJugar", "jugar"]]) $(id).hidden = v !== n;
+ if (v === "ruleta" && !S.ruleta) v = "modos";
+ if (v !== "ruleta") pararRuedas();
+ for (const [id, n] of [["vInicio", "inicio"], ["vModos", "modos"], ["vElegir", "elegir"], ["vEscoger", "escoger"], ["vRuleta", "ruleta"], ["vMundos", "mundos"], ["vJugar", "jugar"]]) $(id).hidden = v !== n;
  if (v === "escoger") pintarEscoger();
+ if (v === "ruleta") pintarRuleta();
+ if (v === "mundos") pintarMundos();
  if (v === "elegir") pintarElegir();
  $("volver").hidden = !ATRAS[v];
  if (cambia) scrollTo(0, 0);
@@ -657,14 +906,23 @@ $("tabLib").onclick = () => { vista("biblioteca"); location.hash = "biblioteca";
 addEventListener("hashchange", () => vista(location.hash === "#biblioteca" ? "biblioteca" : ultimaJuego));
 $("volver").onclick = () => {
  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
- vista(ATRAS[S.vista] || "inicio");
+ // desde la mesa de la ruleta o de los mundos se vuelve a su pantalla
+ const propia = S.vista === "jugar" && { ruleta: S.ruleta && "ruleta", mundos: "mundos" }[S.modo];
+ vista(propia || ATRAS[S.vista] || "inicio");
 };
 $("vModos").addEventListener("click", e => {
  const b = e.target.closest("[data-modo]");
  if (!b) return;
+ if (b.dataset.modo === "ciegas" && !(tele && teleEst === "conectado")) {
+  // a ciegas necesita la tele: primero hay que conectarla
+  $("tabTele").click();
+  return;
+ }
  S.modo = b.dataset.modo;
  if (S.modo === "elegir") { S.elegidas = []; vista("elegir"); }
  else if (S.modo === "escoger") empezarEscoger();
+ else if (S.modo === "ruleta") empezarRuleta();
+ else if (S.modo === "mundos") vista("mundos");
  else { repartir(); vista("jugar"); }
 });
 
@@ -702,6 +960,8 @@ function desconectarTele() {
 }
 function estadoTele() {
  return { v: 1, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista, modo: S.modo, mesa: S.mesa, vistas: S.vistas, pag: S.pag, contando: S.contando, tiempo: S.tiempo, corre: S.corre, elegidas: S.elegidas.length,
+  frases: S.mesa.map((_, i) => frase(i)), turnos: S.modo === "turnos" ? [nombreJ(0), nombreJ(1)] : null, sorpresa: S.sorpresa ? S.sorpresa.id : null,
+  ruleta: S.ruleta && S.vista === "ruleta" ? { ids: S.ruleta.ids.map((id, i) => S.ruleta.parados[i] ? id : null), girando: S.ruleta.girando } : null,
   escoger: S.draft ? { opciones: S.draft.opciones, elegidas: S.draft.elegidas, total: S.draft.tipos.length, tipo: S.draft.tipos[S.draft.elegidas.length] } : null };
 }
 setInterval(() => {
@@ -712,6 +972,7 @@ setInterval(() => {
 }, 250);
 if (puedeTele) {
  $("tabTele").hidden = false;
+ document.querySelector('[data-modo="ciegas"]').hidden = false;
  $("teleUrl").textContent = location.href.replace(/[?#].*$/, "").replace(/index\.html$/, "") + "tv";
  $("tabTele").onclick = () => { pintarTele(); $("dlgTele").hidden = false; if (!tele) setTimeout(() => $("teleCodigo").focus(), 50); };
  $("teleCerrar").onclick = $("teleListo").onclick = () => { $("dlgTele").hidden = true; };
@@ -732,17 +993,23 @@ function start(d) {
   if (Array.isArray(d.descartadas)) S.descartadas = d.descartadas;
   if (typeof d.cambios === "number") S.cambios = d.cambios;
   if (typeof d.tiempo === "number") { S.tiempo = d.tiempo; S.corre = !!d.corre; }
-  if (["azar", "ocultas", "elegir", "escoger"].includes(d.modo)) S.modo = d.modo;
+  if (["azar", "ocultas", "elegir", "escoger", "sorpresa", "ruleta", "problema", "turnos", "mundos", "ciegas"].includes(d.modo)) S.modo = d.modo;
+ }
+ if (d && Array.isArray(d.mundos)) S.mundos = d.mundos.filter(m => COLECCIONES.includes(m));
+ if (d && d.sorpresa && byId[d.sorpresa.id]) S.sorpresa = d.sorpresa;
+ if (d && d.ruleta && Array.isArray(d.ruleta.ids)) {
+  const ids = d.ruleta.ids.map(id => byId[id] ? id : null);
+  S.ruleta = { ids: ids.every(Boolean) ? ids : [null, null, null], parados: [true, true, true], girando: false };
  }
  if (d && Array.isArray(d.elegidas)) S.elegidas = d.elegidas.filter(id => byId[id]);
  pintarReloj();
  if (S.mesa.length) pintarMesa();
  if (d && d.draft && Array.isArray(d.draft.tipos)) { S.draft = d.draft; if (d.modo === "escoger") S.modo = "escoger"; }
- const previa = ["inicio", "modos", "elegir", "escoger", "jugar"].includes(d?.vista) ? d.vista : "inicio";
+ const previa = ["inicio", "modos", "elegir", "escoger", "ruleta", "mundos", "jugar"].includes(d?.vista) ? d.vista : "inicio";
  if (location.hash === "#biblioteca") { ultimaJuego = previa; vista("biblioteca"); } else vista(previa);
  if (d && d.contando && S.mesa.length) { S.pag = d.pag | 0; abrirHistoria(); }
 }
-window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, descartadas: S.descartadas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, modo: S.modo, elegidas: S.elegidas, draft: S.draft, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista }));
+window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, descartadas: S.descartadas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, modo: S.modo, elegidas: S.elegidas, draft: S.draft, mundos: S.mundos, sorpresa: S.sorpresa, ruleta: S.ruleta, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>

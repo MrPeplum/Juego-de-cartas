@@ -64,6 +64,14 @@ h1,h2,p{margin:0}
 .escoger h2{font-size:8vh;color:#ffd34d;line-height:1}
 .escoger p{font-size:3.4vh;opacity:.85;margin:1.2vh 0 3vh}
 .tres .slot{display:inline-block;margin:0 1.6vw}
+.turno{display:inline-block;padding:.4vh 3vh;border-radius:99px;font-size:4.4vh;color:#fff;margin-bottom:1.5vh}
+.j0{background:#1fb39f}.j1{background:#e2559c}
+.dueno{position:absolute;bottom:-1.6vh;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);padding:0 2vh;border-radius:99px;font-size:2.6vh;color:#fff;z-index:2;white-space:nowrap}
+.rodillo{display:inline-block;vertical-align:top;margin:0 1.6vw;background:#173d82;border-radius:3vh;padding:1.4vh;box-shadow:inset 0 0 0 .5vh rgba(255,255,255,.15)}
+.rodillo.cae{box-shadow:inset 0 0 0 .7vh #ffd34d}
+.rodillo b{display:table;margin-left:auto;margin-right:auto;padding:0 2vh;border-radius:99px;font-size:3vh;color:#2a1d00;margin-bottom:1vh}
+.rodillo .slot{margin:0;display:block}
+.rodillo.gira img{-webkit-filter:blur(2px);filter:blur(2px)}
 #estado{position:absolute;left:3vw;bottom:2.5vh;font-size:2.4vh;opacity:.7}
 </style>
 </head>
@@ -101,7 +109,13 @@ h1,h2,p{margin:0}
   var clave = "";        // qué hay dibujado ahora
   var recibido = 0;      // cuándo llegó el estado (para el reloj)
 
-  function visible(id) { return !E || E.modo !== "ocultas" || (E.vistas || []).indexOf(id) >= 0; }
+  function visible(id) {
+    if (!E) return true;
+    if (E.modo === "ocultas" || E.modo === "ciegas" || (E.sorpresa && E.sorpresa === id)) return (E.vistas || []).indexOf(id) >= 0;
+    return true;
+  }
+  var giro = null;
+  var COLOR = { principal: "#6aa7e0", lugar: "#a88ad6", objeto: "#e9c24a" };
   function carta(id, oculta) {
     var c = byId[id];
     if (!c) return "";
@@ -133,8 +147,9 @@ h1,h2,p{margin:0}
     var mesa = (E.mesa || []).filter(function (id) { return byId[id]; });
     var v = E.vista;
     var k;
-    if (E.contando && mesa.length) k = "historia|" + E.modo + "|" + mesa.join() + "|" + E.pag;
-    else if (v === "jugar" && mesa.length) k = "mesa|" + E.modo + "|" + mesa.join();
+    if (E.contando && mesa.length) k = "historia|" + E.modo + "|" + mesa.join() + "|" + E.pag + "|" + (E.turnos ? E.turnos.join() : "");
+    else if (v === "ruleta" && E.ruleta && E.ruleta.ids) k = "ruleta|" + E.ruleta.ids.join() + "|" + E.ruleta.girando;
+    else if (v === "jugar" && mesa.length) k = "mesa|" + E.modo + "|" + mesa.join() + "|" + (E.turnos ? E.turnos.join() : "");
     else if (v === "elegir") k = "elegir|" + (E.elegidas || 0);
     else if (v === "escoger" && E.escoger && E.escoger.opciones) k = "escoger|" + E.escoger.opciones.join() + "|" + (E.escoger.elegidas || []).length;
     else k = "portada|" + v;
@@ -145,14 +160,15 @@ h1,h2,p{margin:0}
       for (var i = 0; i < fs.length; i++) if (visible(fs[i].getAttribute("data-id"))) fs[i].className = "flip";
     } else {
       clave = k;
+      if (giro) { clearInterval(giro); giro = null; }
       var h = "";
       if (k.indexOf("historia") === 0) {
         var p = E.pag | 0;
         if (p >= mesa.length) {
           h = '<div class="historia"><div class="fin baloo">¡Fin!</div></div>';
         } else {
-          var frase = p === mesa.length - 1 && p > 0 ? "Y al final…" : (FRASES[p] || "Y entonces…");
-          h = '<div class="historia"><div class="frase baloo">' + frase + '</div><div class="grande">' + carta(mesa[p], !visible(mesa[p])) + "</div>";
+          var frase = E.frases && E.frases[p] ? E.frases[p] : p === mesa.length - 1 && p > 0 ? "Y al final…" : (FRASES[p] || "Y entonces…");
+          h = '<div class="historia">' + (E.turnos ? '<div class="turno baloo j' + (p % 2) + '">Turno de ' + esc(E.turnos[p % 2]) + "</div>" : "") + '<div class="frase baloo">' + esc(frase) + '</div><div class="grande">' + carta(mesa[p], !visible(mesa[p])) + "</div>";
         }
         h += '<div class="dots">';
         for (var d = 0; d <= mesa.length; d++) h += '<i class="' + (d === p ? "on" : "") + (d === mesa.length ? " ultimo" : "") + '"></i>';
@@ -161,9 +177,30 @@ h1,h2,p{margin:0}
         var t = tamCarta(mesa.length);
         h = '<div class="mesa">';
         for (var j = 0; j < mesa.length; j++) {
-          h += '<div class="slot" style="width:' + t + "px;height:" + t + 'px"><span class="n baloo">' + (j + 1) + "</span>" + carta(mesa[j], !visible(mesa[j])) + "</div>";
+          h += '<div class="slot" style="width:' + t + "px;height:" + t + 'px"><span class="n baloo">' + (j + 1) + "</span>" + carta(mesa[j], !visible(mesa[j])) + (E.turnos ? '<span class="dueno baloo j' + (j % 2) + '">' + esc(E.turnos[j % 2]) + "</span>" : "") + "</div>";
         }
         h += "</div>";
+      } else if (k.indexOf("ruleta") === 0) {
+        var RT = ["principal", "lugar", "objeto"], RN = ["Personaje", "Lugar", "Objeto"], ids = E.ruleta.ids;
+        var tr = Math.floor(Math.min(window.innerWidth * 0.25, window.innerHeight * 0.52));
+        h = '<div class="escoger"><h2 class="baloo">' + (E.ruleta.girando ? "¡Gira la ruleta!" : ids[0] ? "¡Ya tenemos historia!" : "¡Gira la ruleta!") + '</h2><p></p><div class="tres">';
+        for (var r = 0; r < 3; r++) {
+          var gira = E.ruleta.girando && !ids[r];
+          h += '<div class="rodillo' + (gira ? " gira" : ids[r] ? " cae" : "") + '" data-tipo="' + RT[r] + '"><b class="baloo" style="background:' + COLOR[RT[r]] + '">' + RN[r] + '</b><div class="slot" style="width:' + tr + "px;height:" + tr + 'px">' +
+            (ids[r] ? carta(ids[r], false) : '<div class="flip"><img src="cartas/dorso.jpg" alt=""></div>') + "</div></div>";
+        }
+        h += "</div></div>";
+        if (E.ruleta.girando) {
+          giro = setInterval(function () {
+            var rs = document.querySelectorAll(".rodillo.gira");
+            for (var x = 0; x < rs.length; x++) {
+              var t = rs[x].getAttribute("data-tipo"), pool = [];
+              for (var y = 0; y < C.length; y++) if (C[y].tipo === t) pool.push(C[y]);
+              var im = rs[x].querySelector("img");
+              if (im && pool.length) im.src = pool[Math.floor(Math.random() * pool.length)].img;
+            }
+          }, 110);
+        }
       } else if (k.indexOf("escoger") === 0) {
         var G = E.escoger, ops = G.opciones, NT = { principal: "un personaje principal", secundario: "un personaje secundario", lugar: "un lugar", objeto: "un objeto" };
         var tt = Math.floor(Math.min(window.innerWidth * 0.27, window.innerHeight * 0.6));
