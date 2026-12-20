@@ -11,7 +11,7 @@
 :root{color-scheme:light dark;
  --bg:light-dark(#1f4fa3,#0f2149);--deep:light-dark(#173d82,#0a1733);
  --ink:#fff;--sun:#ffd34d;--coral:#ff7a59;--paper:light-dark(#fff8e7,#1b2a4d);--pink:#ff9ec4;
- --principal:#6aa7e0;--secundario:#f2935f;--lugar:#a88ad6;--objeto:#e9c24a;--problema:#ef7d6d;--j0:#1fb39f;--j1:#e2559c}
+ --principal:#6aa7e0;--secundario:#f2935f;--lugar:#a88ad6;--objeto:#e9c24a;--problema:#ef7d6d;--final:#5cbf88;--j0:#1fb39f;--j1:#e2559c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -64,7 +64,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .reel{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .reel::-webkit-scrollbar{display:none}
 .page{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px 8px;gap:10px}
-.page .flip{width:min(92vw,560px,calc(100dvh - 250px));height:auto;aspect-ratio:1;cursor:pointer}
+.page .flip{width:min(92vw,560px,calc(100dvh - 290px));height:auto;aspect-ratio:1;cursor:pointer}
 .page img{width:100%;height:100%;object-fit:contain;border-radius:28px;filter:drop-shadow(0 10px 0 #0003)}
 .flip{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
 .flip.oculta{transform:rotateY(180deg)}
@@ -180,6 +180,20 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .mundos small{font:800 19px "Baloo 2",sans-serif;opacity:1!important}
 .elegir .mundos button[aria-pressed=true] img{outline:none}
 .mundos button[aria-pressed=true] .mini{outline:5px solid var(--sun);outline-offset:3px;transform:scale(.95)}
+.page .pregunta{margin:0;font-weight:700;font-size:clamp(16px,2.6vw,21px);opacity:.9;text-align:center;max-width:560px}
+/* largo del cuento */
+.largo{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:-8px 0 20px;font-weight:700}
+.largo button{background:#ffffff26;border-radius:999px;padding:6px 18px;min-height:44px;font-weight:800}
+.largo button[aria-pressed=true]{background:var(--sun);color:#3a2a00}
+/* biblioteca: quitar cartas del juego */
+.libc{position:relative}
+.libc .ojo{position:absolute;top:-8px;right:-8px;width:40px;height:40px;border-radius:50%;background:#5be37d;color:#0b3d1c;display:grid;place-items:center;box-shadow:0 3px 0 #0003;z-index:2}
+.libc .ojo svg{width:22px;height:22px}
+.libc.off .ojo{background:#cfd6e4;color:#5a6478}
+.libc.off img{filter:grayscale(1);opacity:.35}
+.libc.off small{opacity:.45}
+.libAviso{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--deep);border-radius:18px;padding:10px 14px;margin-top:6px}
+.libAviso p{margin:0}
 .tele{display:inline-flex;align-items:center;gap:6px}
 .tele svg{width:20px;height:20px}
 .tele i{width:10px;height:10px;border-radius:50%;background:#ffffff66}
@@ -220,18 +234,19 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 
 <main id="vModos" hidden>
  <h2 class="titulo">¿Cómo jugamos?</h2>
+ <div class="largo" role="group" aria-label="Largo del cuento">Cuento: <button data-largo="corto">Corto (5 cartas)</button><button data-largo="largo">Largo (7 cartas)</button></div>
  <div class="modos">
   <button class="modo" data-modo="azar">
    <div class="pic"><img src="cartas/castillo-de-dragones.jpg" alt="" style="left:0;top:14%;transform:rotate(-10deg)"><img src="cartas/astronauta.jpg" alt="" style="right:0;top:14%;transform:rotate(10deg)"><img src="cartas/dragon-bueno.jpg" alt="" style="left:19%;top:4%"></div>
-   <div class="t"><h2>Cartas al azar</h2><p>Salen 8 cartas sorpresa: 2 personajes principales, 2 secundarios, 2 lugares y 2 objetos.</p></div>
+   <div class="t"><h2>Cartas al azar</h2><p>Sale un cuento completo: protagonista, su casa, un malo, un amigo, un objeto, un sitio de aventura y un final.</p></div>
   </button>
   <button class="modo" data-modo="ocultas">
    <div class="pic"><img src="cartas/dorso.jpg" alt="" style="left:0;top:14%;transform:rotate(-10deg)"><img src="cartas/dorso.jpg" alt="" style="right:0;top:14%;transform:rotate(10deg)"><img src="cartas/dorso.jpg" alt="" style="left:19%;top:4%"></div>
-   <div class="t"><h2>Cartas ocultas</h2><p>Salen 8 cartas al azar boca abajo. ¡Dadles la vuelta una a una!</p></div>
+   <div class="t"><h2>Cartas ocultas</h2><p>Salen las cartas del cuento boca abajo. ¡Dadles la vuelta una a una!</p></div>
   </button>
   <button class="modo" data-modo="escoger">
    <div class="pic"><img src="cartas/castillo-de-dragones.jpg" alt="" style="left:0;top:30%;width:38%"><img class="sel" src="cartas/dragon-bueno.jpg" alt="" style="left:31%;top:20%;width:38%;z-index:2;transform:scale(1.12)"><img src="cartas/cueva-escondida.jpg" alt="" style="right:0;top:30%;width:38%"></div>
-   <div class="t"><h2>Elige 1 de 3</h2><p>Salen 3 cartas y te quedas con una, hasta completar las 8 de la historia.</p></div>
+   <div class="t"><h2>Elige 1 de 3</h2><p>Salen 3 cartas y te quedas con una, hasta completar el cuento.</p></div>
   </button>
   <button class="modo" data-modo="elegir">
    <div class="pic"><img src="cartas/hada.jpg" alt="" style="left:0;top:0;width:48%"><img src="cartas/troll.jpg" alt="" style="right:0;top:0;width:48%"><img src="cartas/bosque-de-hadas.jpg" alt="" style="left:0;bottom:0;width:48%"><img src="cartas/varita-magica.jpg" alt="" style="right:0;bottom:0;width:48%"></div>
@@ -239,15 +254,15 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
   </button>
   <button class="modo" data-modo="sorpresa">
    <div class="pic"><img src="cartas/hada.jpg" alt="" style="left:0;top:14%;transform:rotate(-10deg)"><img src="cartas/bosque-de-hadas.jpg" alt="" style="right:0;top:14%;transform:rotate(10deg)"><img class="sel" src="cartas/dorso.jpg" alt="" style="left:19%;top:26%;transform:rotate(-4deg) scale(1.05)"></div>
-   <div class="t"><h2>Carta sorpresa</h2><p>Empezáis con 4 cartas y, mientras contáis… ¡aparece una carta sorpresa!</p></div>
+   <div class="t"><h2>Carta sorpresa</h2><p>Falta una carta del cuento… ¡y aparece por sorpresa mientras contáis!</p></div>
   </button>
   <button class="modo" data-modo="ruleta">
    <div class="pic"><img src="cartas/astronauta.jpg" alt="" style="left:0.0%;top:22%;width:24%;border-radius:8px"><img src="cartas/hombre-lobo.jpg" alt="" style="left:25.3%;top:22%;width:24%;border-radius:8px"><img src="cartas/rio.jpg" alt="" style="left:50.6%;top:22%;width:24%;border-radius:8px"><img src="cartas/varita-magica.jpg" alt="" style="left:75.9%;top:22%;width:24%;border-radius:8px"><img src="cartas/hada.jpg" alt="" style="left:0.0%;top:50%;width:24%;border-radius:8px"><img src="cartas/casa-encantada.jpg" alt="" style="left:25.3%;top:50%;width:24%;border-radius:8px"><img src="cartas/fantasma-travieso.jpg" alt="" style="left:50.6%;top:50%;width:24%;border-radius:8px"><img src="cartas/antorcha.jpg" alt="" style="left:75.9%;top:50%;width:24%;border-radius:8px"></div>
-   <div class="t"><h2>Ruleta</h2><p>Giran 8 cartas a la vez. Dale a «¡Para!» y se paran 4; dale otra vez y se paran las otras 4.</p></div>
+   <div class="t"><h2>Ruleta</h2><p>Giran todas las cartas del cuento. Dale a «¡Para!» y se para la mitad; dale otra vez y se paran las demás.</p></div>
   </button>
   <button class="modo" data-modo="problema">
    <div class="pic"><img src="cartas/granjero.jpg" alt="" style="left:0;top:14%;transform:rotate(-10deg)"><img src="cartas/escopeta.jpg" alt="" style="right:0;top:14%;transform:rotate(10deg)"><img src="cartas/problema-gran-tormenta.jpg" alt="" style="left:19%;top:4%"></div>
-   <div class="t"><h2>¡Hay un problema!</h2><p>Sale un problema al principio y la historia tiene que solucionarlo.</p></div>
+   <div class="t"><h2>¡Hay un problema!</h2><p>En vez de un malo sale un problema, y la historia tiene que solucionarlo.</p></div>
   </button>
   <button class="modo" data-modo="turnos">
    <div class="pic"><img class="j0" src="cartas/bombero-leo.jpg" alt="" style="left:0;top:8%;width:56%;transform:rotate(-8deg);outline:5px solid var(--j0)"><img src="cartas/dragon-de-fuego.jpg" alt="" style="right:0;bottom:8%;width:56%;transform:rotate(8deg);outline:5px solid var(--j1)"></div>
@@ -273,7 +288,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 
 <main id="vRuleta" class="ruleta" hidden>
  <h1>¡Gira la ruleta!</h1>
- <p class="paso" id="ruletaPaso">Pulsa «¡Girar!» y luego «¡Para!» dos veces: cada vez se paran 4 cartas.</p>
+ <p class="paso" id="ruletaPaso">Pulsa «¡Girar!» y luego «¡Para!» dos veces: cada vez se para la mitad de las cartas.</p>
  <div class="rodillos" id="rodillos"></div>
  <div class="bar"><button class="big sun" id="girar">¡Girar!</button><button class="small" id="ruletaOtra" hidden>Girar otra vez</button></div>
 </main>
@@ -355,6 +370,7 @@ const TIPOS = [
  ["lugar", "Lugares"],
  ["objeto", "Objetos"],
  ["problema", "Problemas"],
+ ["final", "Finales"],
 ];
 const FRASES = ["Había una vez…", "Un día…", "Entonces…", "De repente…", "Después…", "Pero…", "Así que…", "Y al final…"];
 const $ = id => document.getElementById(id);
@@ -362,14 +378,54 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const swapIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>';
 
 const CAMBIOS = 2, TIEMPO = 5 * 60;
-let S = { vista: "inicio", modo: "azar", elegidas: [], mesa: [], pag: 0, contando: false, vistas: [], descartadas: [], cambios: CAMBIOS, tiempo: TIEMPO, corre: false, mundos: [], sorpresa: null, ruleta: null, jugadores: ["", ""] };
+let S = { plantilla: null, apagadas: [], vista: "inicio", modo: "azar", elegidas: [], mesa: [], pag: 0, contando: false, vistas: [], descartadas: [], cambios: CAMBIOS, tiempo: TIEMPO, corre: false, mundos: [], sorpresa: null, ruleta: null, jugadores: ["", ""] };
 try { const j = JSON.parse(localStorage.getItem("hi-jugadores")); if (Array.isArray(j)) S.jugadores = [String(j[0] || ""), String(j[1] || "")]; } catch (e) {}
+try { const a = JSON.parse(localStorage.getItem("hi-apagadas")); if (Array.isArray(a)) S.apagadas = a.filter(id => byId[id]); } catch (e) {}
+let largo = true;
+try { largo = localStorage.getItem("hi-largo") !== "corto"; } catch (e) {}
+const activa = c => !S.apagadas.includes(c.id);
+
+/* el cuento tiene huecos con una función: quién es, dónde vive, qué sale mal, quién ayuda… */
+const ROL = {
+ principal: { tipo: "principal", frase: "Había una vez…", pregunta: "¿Cómo es? ¿Qué le gusta hacer?", elige: "un personaje principal", etiqueta: "Principal" },
+ casa: { tipo: "lugar", frase: "Que vivía en…", pregunta: "¿Cómo es su casa?", elige: "dónde vive", etiqueta: "Casa" },
+ malo: { tipo: "secundario", rol: "malo", frase: "Hasta que un día apareció…", pregunta: "¿Qué hizo? ¿Qué salió mal?", elige: "un malo", etiqueta: "Malo" },
+ problema: { tipo: "problema", frase: "Hasta que un día… ¡un problema!", pregunta: "¿Qué pasó? ¿Quién estaba preocupado?", elige: "un problema", etiqueta: "Problema" },
+ amigo: { tipo: "secundario", rol: "amigo", frase: "Por suerte, conoció a…", pregunta: "¿Cómo le ayudó?", elige: "un amigo", etiqueta: "Amigo" },
+ objeto: { tipo: "objeto", frase: "Y encontraron…", pregunta: "¿Para qué sirve? ¡Lo van a necesitar!", elige: "un objeto", etiqueta: "Objeto" },
+ lugar: { tipo: "lugar", frase: "Así que fueron a…", pregunta: "¿Qué pasó allí? ¿Cómo lo arreglaron?", elige: "un sitio para la aventura", etiqueta: "Aventura" },
+ final: { tipo: "final", frase: "Y al final…", pregunta: "¿Cómo se sintieron?", elige: "un final", etiqueta: "Final" },
+};
+function plantilla() {
+ const p = largo ? ["principal", "casa", "malo", "amigo", "objeto", "lugar", "final"] : ["principal", "casa", "malo", "objeto", "final"];
+ if (S.modo === "problema") p[p.indexOf("malo")] = "problema";
+ return p;
+}
+const encaja = (c, r) => !!ROL[r] && c.tipo === ROL[r].tipo && (!ROL[r].rol || c.rol === ROL[r].rol) && activa(c);
+// qué función tiene la carta que está en la posición i (si el cuento se repartió con huecos)
+function rolEn(i) {
+ const p = S.plantilla;
+ if (!p) return null;
+ const falta = S.sorpresa && !S.sorpresa.salio && S.mesa.length === p.length - 1;
+ if (!falta && S.mesa.length !== p.length) return null;
+ return p[falta && i > S.sorpresa.en ? i + 1 : i] || null;
+}
+function pregunta(i) {
+ const r = rolEn(i);
+ if (!r) return "";
+ const obj = S.mesa.map(id => byId[id]).find(c => c && c.tipo === "objeto");
+ if (r === "lugar" && obj) return `¿Qué pasó allí? ¿Cómo les ayudó lo que encontraron (${obj.nombre.toLowerCase()})?`;
+ if (r === "objeto" && !S.plantilla.includes("lugar")) return "¿Cómo lo usaron para arreglarlo?";
+ return ROL[r].pregunta;
+}
 const visible = id => S.modo === "ciegas" ? false
  : S.modo === "ocultas" || (S.sorpresa && id === S.sorpresa.id) ? S.vistas.includes(id) : true;
 const nombreJ = k => S.jugadores[k].trim() || `Jugador ${k + 1}`;
 function frase(i) {
  const id = S.mesa[i], n = S.mesa.length;
  if (S.sorpresa && id === S.sorpresa.id) return "¡Ha aparecido una carta sorpresa!";
+ const r = rolEn(i);
+ if (r) return ROL[r].frase;
  if (byId[id]?.tipo === "problema") return i === 0 ? "Había una vez… ¡un problema!" : "Un día… ¡hubo un problema!";
  if (i === n - 1 && i > 0) return S.modo === "problema" ? "Y al final lo arreglaron con…" : "Y al final…";
  return FRASES[i] || "Y entonces…";
@@ -452,31 +508,31 @@ document.addEventListener("click", e => {
 
 function barajar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-const COLECCIONES = [...new Set(C.map(c => c.coleccion))].filter(c => c !== "Problemas");
+const COLECCIONES = [...new Set(C.map(c => c.coleccion))].filter(c => c !== "Problemas" && c !== "Finales");
 const delMundo = () => S.modo === "mundos" && S.mundos.length ? C.filter(c => S.mundos.includes(c.coleccion)) : C;
-function repartir(elegidas) {
+function repartir(elegidas, roles) {
  let m = [];
  S.sorpresa = null;
+ S.plantilla = null;
  if (Array.isArray(elegidas)) {
   m = elegidas.slice();
+  if (Array.isArray(roles) && roles.length === m.length) S.plantilla = roles.slice();
  } else {
-  // orden inicial: principal, secundario y lugar (en orden al azar), objeto; y se repite
+  // un hueco por función del cuento; en «Mundos» se buscan primero cartas de esos mundos
   const pool = delMundo();
-  const saca = t => barajar(pool.filter(c => c.tipo === t)).slice(0, 2).map(c => c.id);
-  const [P, Sc, L, O] = TIPOS.map(([t]) => saca(t));
-  for (let i = 0; i < (S.modo === "sorpresa" ? 1 : 2); i++) {
-   const medio = [Sc[i], L[i]].filter(Boolean);
-   m.push(P[i], ...(Math.random() < .5 ? medio : medio.reverse()), O[i]);
+  const roles = [];
+  for (const r of plantilla()) {
+   const libre = c => encaja(c, r) && !m.includes(c.id);
+   const deMundo = pool.filter(libre);
+   const c = barajar(deMundo.length ? deMundo : C.filter(libre))[0];
+   if (c) { m.push(c.id); roles.push(r); }
   }
-  m = m.filter(Boolean);
-  if (S.modo === "problema") {
-   const pr = barajar(C.filter(c => c.tipo === "problema"))[0];
-   if (pr) m.splice(1, 0, pr.id);
-  }
-  if (S.modo === "sorpresa") {
-   const sp = barajar(C.filter(c => c.tipo !== "problema" && !m.includes(c.id)))[0];
-   // aparece al pasar de la carta 2 o de la 3
-   if (sp) S.sorpresa = { id: sp.id, en: 1 + (Math.random() * Math.min(2, m.length - 1) | 0), salio: false };
+  S.plantilla = roles;
+  if (S.modo === "sorpresa" && m.length > 3) {
+   // una carta del medio se guarda y aparece por sorpresa al llegar a ella
+   const at = 2 + (Math.random() * (m.length - 3) | 0);
+   S.sorpresa = { id: m[at], en: at - 1, salio: false };
+   m.splice(at, 1);
   }
  }
  S.mesa = m;
@@ -491,7 +547,8 @@ function repartir(elegidas) {
 
 function cambiar(i) {
  const actual = byId[S.mesa[i]];
- const mismo = pool => pool.filter(c => c.tipo === actual.tipo && !S.mesa.includes(c.id));
+ const r = rolEn(i);
+ const mismo = pool => pool.filter(c => (r ? encaja(c, r) : c.tipo === actual.tipo && activa(c)) && !S.mesa.includes(c.id));
  const delTipo = mismo(delMundo()).length ? mismo(delMundo()) : mismo(C);
  // nunca vuelve a salir una carta que ya se quitó en esta partida (salvo que no quede otra)
  const nuevas = delTipo.filter(c => !S.descartadas.includes(c.id));
@@ -613,7 +670,8 @@ function pintarReel() {
  $("reel").innerHTML = S.mesa.map((id, i) => {
   const c = byId[id];
   const turno = S.modo === "turnos" ? `<span class="turno j${i % 2}">Turno de ${esc(nombreJ(i % 2))}</span>` : "";
-  return `<div class="page${S.modo === "ciegas" && S.vistas.includes(id) ? " entele" : ""}">${turno}<p>${esc(frase(i))}</p>${cara(c, !visible(id))}</div>`;
+  const pr = pregunta(i);
+  return `<div class="page${S.modo === "ciegas" && S.vistas.includes(id) ? " entele" : ""}">${turno}<p>${esc(frase(i))}</p>${cara(c, !visible(id))}${pr ? `<small class="pregunta">${esc(pr)}</small>` : ""}</div>`;
  }).join("") + `<div class="page fin"><h2>¡Fin!</h2><button class="big" id="otraFin">Otra historia</button></div>`;
  $("dots").innerHTML = S.mesa.map(() => "<i></i>").join("") + "<i></i>";
 }
@@ -680,14 +738,27 @@ addEventListener("keydown", e => {
 });
 
 /* biblioteca */
+const icoSi = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const icoNo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function pintarBiblio() {
- $("vLib").innerHTML = TIPOS.map(([t, titulo]) => {
-  const cs = C.filter(c => c.tipo === t);
-  return `<div class="grupo"><h2><i style="background:var(--${t})"></i>${titulo}</h2><span>${cs.length} cartas</span></div>
-  <div class="lib">${cs.map(c => `<button data-zoom="${esc(c.id)}"><img src="${esc(c.img)}" alt="${esc(c.nombre)}" loading="lazy"><small>${esc(c.coleccion)}</small></button>`).join("")}</div>`;
+ const n = S.apagadas.length;
+ $("vLib").innerHTML = `<div class="libAviso"><p>Toca el círculo verde de una carta para quitarla del juego (se pone gris). Vuelve a tocarlo para ponerla otra vez.${n ? ` <b>Ahora hay ${n} carta${n > 1 ? "s" : ""} fuera del juego.</b>` : ""}</p>${n ? '<button class="small" id="libTodas">Poner todas</button>' : ""}</div>` + TIPOS.map(([t, titulo]) => {
+  const cs = C.filter(c => c.tipo === t), on = cs.filter(activa).length;
+  return `<div class="grupo"><h2><i style="background:var(--${t})"></i>${titulo}</h2><span>${on === cs.length ? `${cs.length} cartas` : `${on} de ${cs.length} cartas en juego`}</span></div>
+  <div class="lib">${cs.map(c => { const off = !activa(c); return `<div class="libc${off ? " off" : ""}"><button data-zoom="${esc(c.id)}" aria-label="Ver ${esc(c.nombre)}"><img src="${esc(c.img)}" alt="${esc(c.nombre)}" loading="lazy"></button><button class="ojo" data-apagar="${esc(c.id)}" aria-pressed="${off}" aria-label="${off ? "Volver a poner" : "Quitar"} ${esc(c.nombre)} ${off ? "en" : "del"} juego">${off ? icoNo : icoSi}</button><small>${esc(c.coleccion)}${c.rol ? ` · ${c.rol}` : ""}</small></div>`; }).join("")}</div>`;
  }).join("");
 }
+function guardarApagadas() { try { localStorage.setItem("hi-apagadas", JSON.stringify(S.apagadas)); } catch (e) {} }
 $("vLib").addEventListener("click", e => {
+ if (e.target.closest("#libTodas")) { S.apagadas = []; guardarApagadas(); const y = scrollY; pintarBiblio(); scrollTo(0, y); return; }
+ const a = e.target.closest("[data-apagar]");
+ if (a) {
+  const id = a.dataset.apagar, i = S.apagadas.indexOf(id);
+  if (i >= 0) S.apagadas.splice(i, 1); else S.apagadas.push(id);
+  guardarApagadas();
+  const y = scrollY; pintarBiblio(); scrollTo(0, y);
+  return;
+ }
  const b = e.target.closest("[data-zoom]");
  if (!b) return;
  $("zoomImg").src = byId[b.dataset.zoom].img;
@@ -699,7 +770,7 @@ $("zoom").onclick = () => $("zoom").classList.remove("on");
 /* elegir cartas a mano */
 function pintarElegir() {
  $("elegirLista").innerHTML = TIPOS.map(([t, titulo]) => {
-  const cs = C.filter(c => c.tipo === t);
+  const cs = C.filter(c => c.tipo === t && activa(c));
   return `<div class="grupo"><h2><i style="background:var(--${t})"></i>${titulo}</h2></div>
   <div class="lib">${cs.map(c => {
    const n = S.elegidas.indexOf(c.id) + 1;
@@ -764,12 +835,8 @@ $("mundosLista").addEventListener("click", e => {
 $("mundosJugar").onclick = () => { if (!S.mundos.length) return; repartir(); vista("jugar"); };
 
 /* ruleta: ocho rodillos que giran a la vez; cada «¡Para!» va parando 4, uno detrás de otro */
-const RNOMBRE = { principal: "Principal", secundario: "Secundario", lugar: "Lugar", objeto: "Objeto" };
-function tiposRuleta() {
- const t = [];
- for (let i = 0; i < 2; i++) t.push("principal", ...(Math.random() < .5 ? ["secundario", "lugar"] : ["lugar", "secundario"]), "objeto");
- return t;
-}
+// la ruleta sigue los huecos del cuento, pero cada carta sale al azar entre todas (sin mirar mundos)
+function tiposRuleta() { return plantilla().filter(r => C.some(c => encaja(c, r))); }
 let ruedas = [], frenando = false, vuelta = 0, precargada = false;
 function pararRuedas() {
  ruedas.forEach(clearInterval); ruedas = []; frenando = false; vuelta++;
@@ -786,7 +853,7 @@ function empezarRuleta() {
 function pintarRuleta() {
  const R = S.ruleta;
  if (!R) return;
- $("rodillos").innerHTML = R.tipos.map((t, i) => `<div class="rodillo${R.parados[i] ? (R.ids[i] ? " cae" : "") : " gira"}"><span style="background:var(--${t})">${RNOMBRE[t]}</span><div class="ventana"><img src="${R.ids[i] ? esc(byId[R.ids[i]].img) : "cartas/dorso.jpg"}" alt="${R.ids[i] ? esc(byId[R.ids[i]].nombre) : "Carta boca abajo"}"></div><b>${i + 1}</b></div>`).join("");
+ $("rodillos").innerHTML = R.tipos.map((t, i) => `<div class="rodillo${R.parados[i] ? (R.ids[i] ? " cae" : "") : " gira"}"><span style="background:var(--${ROL[t].tipo})">${ROL[t].etiqueta}</span><div class="ventana"><img src="${R.ids[i] ? esc(byId[R.ids[i]].img) : "cartas/dorso.jpg"}" alt="${R.ids[i] ? esc(byId[R.ids[i]].nombre) : "Carta boca abajo"}"></div><b>${i + 1}</b></div>`).join("");
  botonRuleta();
 }
 function botonRuleta() {
@@ -805,7 +872,7 @@ function girar() {
  R.tipos = tiposRuleta();
  R.girando = true; R.parados = R.tipos.map(() => false); R.ids = R.tipos.map(() => null);
  R.tipos.forEach((t, i) => {
-  const pool = barajar(C.filter(c => c.tipo === t));
+  const pool = barajar(C.filter(c => encaja(c, t)));
   let k = i;
   R.ids[i] = pool[k % pool.length].id;
   ruedas[i] = setInterval(() => { k = (k + 1) % pool.length; R.ids[i] = pool[k].id; ponerImg(i); }, 90);
@@ -817,7 +884,7 @@ function frenar(i, alAcabar) {
  const R = S.ruleta, v = vuelta;
  clearInterval(ruedas[i]);
  const elegidas = () => R.ids.filter((id, j) => R.parados[j]);
- const pool = C.filter(c => c.tipo === R.tipos[i]);
+ const pool = C.filter(c => encaja(c, R.tipos[i]));
  const pausas = [100, 130, 170, 220, 290, 380];
  const paso = n => {
   if (v !== vuelta) return;
@@ -842,7 +909,8 @@ function parar() {
  if (frenando) return;
  const desde = R.parados.indexOf(false);
  if (desde < 0) return;
- const hasta = Math.min(desde + 4, R.tipos.length), v = vuelta;
+ const mitad = Math.ceil(R.tipos.length / 2);
+ const hasta = desde < mitad ? mitad : R.tipos.length, v = vuelta;
  frenando = true; botonRuleta();
  const siguiente = i => {
   if (v !== vuelta) return;
@@ -861,23 +929,21 @@ $("girar").onclick = () => {
  const R = S.ruleta;
  if (!R || frenando) return;
  if (R.girando) parar();
- else if (R.ids.every(Boolean)) { repartir(R.ids.slice()); vista("jugar"); }
+ else if (R.ids.every(Boolean)) { repartir(R.ids.slice(), R.tipos.slice()); vista("jugar"); }
  else girar();
 };
 $("ruletaOtra").onclick = () => { prepararAudio(); girar(); };
 
 /* elige 1 de 3: salen 3 cartas de un tipo y te quedas con una, hasta tener 8 */
-const NOMBRE_TIPO = { principal: "un personaje principal", secundario: "un personaje secundario", lugar: "un lugar", objeto: "un objeto" };
 function empezarEscoger() {
- const tipos = [];
- for (let i = 0; i < 2; i++) tipos.push("principal", ...(Math.random() < .5 ? ["secundario", "lugar"] : ["lugar", "secundario"]), "objeto");
+ const tipos = plantilla().filter(r => C.some(c => encaja(c, r)));
  S.draft = { tipos, elegidas: [], vistas: [], opciones: [] };
  nuevasOpciones();
  vista("escoger");
 }
 function nuevasOpciones() {
  const d = S.draft, t = d.tipos[d.elegidas.length];
- const libres = C.filter(c => c.tipo === t && !d.elegidas.includes(c.id));
+ const libres = C.filter(c => encaja(c, t) && !d.elegidas.includes(c.id));
  const sinVer = libres.filter(c => !d.vistas.includes(c.id));
  let op = barajar(sinVer).slice(0, 3);
  if (op.length < 3) op = op.concat(barajar(libres.filter(c => !op.includes(c))).slice(0, 3 - op.length));
@@ -888,7 +954,7 @@ function pintarEscoger() {
  const d = S.draft;
  if (!d) return;
  const n = d.elegidas.length, t = d.tipos[n];
- $("escogerTitulo").textContent = `Elige ${NOMBRE_TIPO[t]}`;
+ $("escogerTitulo").textContent = `Elige ${ROL[t].elige}`;
  $("escogerPaso").textContent = `Carta ${n + 1} de ${d.tipos.length}`;
  $("tres").innerHTML = d.opciones.map((id, i) => `<button data-escoge="${esc(id)}" style="animation-delay:${i * 110}ms" aria-label="${esc(byId[id].nombre)}"><img src="${esc(byId[id].img)}" alt="${esc(byId[id].nombre)}"></button>`).join("");
  $("mazo").innerHTML = d.tipos.map((_, i) => d.elegidas[i] ? `<img src="${esc(byId[d.elegidas[i]].img)}" alt="${esc(byId[d.elegidas[i]].nombre)}">` : "<span></span>").join("");
@@ -899,9 +965,9 @@ $("tres").addEventListener("click", e => {
  if (!b || !d) return;
  d.elegidas.push(b.dataset.escoge);
  if (d.elegidas.length >= d.tipos.length) {
-  const lista = d.elegidas.slice();
+  const lista = d.elegidas.slice(), roles = d.tipos.slice();
   S.draft = null;
-  repartir(lista);
+  repartir(lista, roles);
   vista("jugar");
   return;
  }
@@ -961,6 +1027,15 @@ $("vModos").addEventListener("click", e => {
 });
 
 $("empezar").onclick = () => vista("modos");
+function pintarLargo() { document.querySelectorAll("[data-largo]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.largo === "largo") === largo)); }
+document.querySelector(".largo").addEventListener("click", e => {
+ const b = e.target.closest("[data-largo]");
+ if (!b) return;
+ largo = b.dataset.largo === "largo";
+ try { localStorage.setItem("hi-largo", largo ? "largo" : "corto"); } catch (er) {}
+ pintarLargo();
+});
+pintarLargo();
 $("otra").onclick = otraVez;
 $("contar").onclick = () => { prepararAudio(); S.pag = 0; abrirHistoria(); };
 
@@ -1009,9 +1084,9 @@ function desconectarTele() {
 }
 function estadoTele() {
  return { v: 1, t: Date.now(), vista: S.vista === "biblioteca" ? ultimaJuego : S.vista, modo: S.modo, mesa: S.mesa, vistas: S.vistas, pag: S.pag, contando: S.contando, tiempo: S.tiempo, corre: S.corre, elegidas: S.elegidas.length,
-  frases: S.mesa.map((_, i) => frase(i)), turnos: S.modo === "turnos" ? [nombreJ(0), nombreJ(1)] : null, sorpresa: S.sorpresa ? S.sorpresa.id : null,
-  ruleta: S.ruleta && S.vista === "ruleta" ? { tipos: S.ruleta.tipos, ids: S.ruleta.ids.map((id, i) => S.ruleta.parados[i] ? id : null), girando: S.ruleta.girando } : null,
-  escoger: S.draft ? { opciones: S.draft.opciones, elegidas: S.draft.elegidas, total: S.draft.tipos.length, tipo: S.draft.tipos[S.draft.elegidas.length] } : null };
+  frases: S.mesa.map((_, i) => frase(i)), preguntas: S.mesa.map((_, i) => pregunta(i)), turnos: S.modo === "turnos" ? [nombreJ(0), nombreJ(1)] : null, sorpresa: S.sorpresa ? S.sorpresa.id : null,
+  ruleta: S.ruleta && S.vista === "ruleta" ? { tipos: S.ruleta.tipos.map(r => ROL[r] ? ROL[r].tipo : r), etiquetas: S.ruleta.tipos.map(r => ROL[r] ? ROL[r].etiqueta : r), ids: S.ruleta.ids.map((id, i) => S.ruleta.parados[i] ? id : null), girando: S.ruleta.girando } : null,
+  escoger: S.draft ? { titulo: "Elige " + ROL[S.draft.tipos[S.draft.elegidas.length]]?.elige, opciones: S.draft.opciones, elegidas: S.draft.elegidas, total: S.draft.tipos.length, tipo: S.draft.tipos[S.draft.elegidas.length] } : null };
 }
 setInterval(() => {
  if (!tele || teleEst !== "conectado") return;
@@ -1051,21 +1126,22 @@ function start(d) {
   if (typeof d.tiempo === "number") { S.tiempo = d.tiempo; S.corre = !!d.corre; }
   if (["azar", "ocultas", "elegir", "escoger", "sorpresa", "ruleta", "problema", "turnos", "mundos", "ciegas"].includes(d.modo)) S.modo = d.modo;
  }
+ if (d && Array.isArray(d.plantilla) && d.plantilla.every(r => ROL[r])) S.plantilla = d.plantilla;
  if (d && Array.isArray(d.mundos)) S.mundos = d.mundos.filter(m => COLECCIONES.includes(m));
  if (d && d.sorpresa && byId[d.sorpresa.id]) S.sorpresa = d.sorpresa;
  if (d && d.ruleta && Array.isArray(d.ruleta.ids)) {
-  const ids = d.ruleta.ids.map(id => byId[id] ? id : null), tipos = Array.isArray(d.ruleta.tipos) && d.ruleta.tipos.length === ids.length ? d.ruleta.tipos : tiposRuleta();
+  const ids = d.ruleta.ids.map(id => byId[id] ? id : null), tipos = Array.isArray(d.ruleta.tipos) && d.ruleta.tipos.length === ids.length && d.ruleta.tipos.every(r => ROL[r]) ? d.ruleta.tipos : tiposRuleta();
   S.ruleta = { tipos, ids: ids.length === tipos.length && ids.every(Boolean) ? ids : tipos.map(() => null), parados: tipos.map(() => true), girando: false };
  }
  if (d && Array.isArray(d.elegidas)) S.elegidas = d.elegidas.filter(id => byId[id]);
  pintarReloj();
  if (S.mesa.length) pintarMesa();
- if (d && d.draft && Array.isArray(d.draft.tipos)) { S.draft = d.draft; if (d.modo === "escoger") S.modo = "escoger"; }
+ if (d && d.draft && Array.isArray(d.draft.tipos) && d.draft.tipos.every(r => ROL[r])) { S.draft = d.draft; if (d.modo === "escoger") S.modo = "escoger"; }
  const previa = ["inicio", "modos", "elegir", "escoger", "ruleta", "mundos", "jugar"].includes(d?.vista) ? d.vista : "inicio";
  if (location.hash === "#biblioteca") { ultimaJuego = previa; vista("biblioteca"); } else vista(previa);
  if (d && d.contando && S.mesa.length) { S.pag = d.pag | 0; abrirHistoria(); }
 }
-window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, descartadas: S.descartadas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, modo: S.modo, elegidas: S.elegidas, draft: S.draft, mundos: S.mundos, sorpresa: S.sorpresa, ruleta: S.ruleta, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista }));
+window.claude?.hot?.snapshot?.(() => ({ mesa: S.mesa, pag: S.pag, contando: S.contando, vistas: S.vistas, descartadas: S.descartadas, cambios: S.cambios, tiempo: S.tiempo, corre: S.corre, modo: S.modo, elegidas: S.elegidas, draft: S.draft, plantilla: S.plantilla, mundos: S.mundos, sorpresa: S.sorpresa, ruleta: S.ruleta, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>

@@ -44,7 +44,8 @@ h1,h2,p{margin:0}
 @-webkit-keyframes entra{from{opacity:0;-webkit-transform:translateX(8vw)}}
 @keyframes entra{from{opacity:0;transform:translateX(8vw)}}
 .frase{font-size:8vh;color:#ffd34d;margin-bottom:2.5vh;line-height:1}
-.grande{width:66vh;height:66vh}
+.grande{width:60vh;height:60vh}
+.pregunta{font-size:3.4vh;margin-top:1.2vh;opacity:.9}
 .fin{font-size:26vh;color:#ffd34d;line-height:1}
 .dots{margin-top:2.5vh}
 .dots i{display:inline-block;width:1.8vh;height:1.8vh;border-radius:50%;background:rgba(255,255,255,.3);margin:0 .7vh}
@@ -115,7 +116,7 @@ h1,h2,p{margin:0}
     return true;
   }
   var giro = null;
-  var COLOR = { principal: "#6aa7e0", secundario: "#f2935f", lugar: "#a88ad6", objeto: "#e9c24a" };
+  var COLOR = { principal: "#6aa7e0", secundario: "#f2935f", lugar: "#a88ad6", objeto: "#e9c24a", problema: "#ef7d6d", final: "#5cbf88" };
   var RNOM = { principal: "Principal", secundario: "Secundario", lugar: "Lugar", objeto: "Objeto" };
   function carta(id, oculta) {
     var c = byId[id];
@@ -148,7 +149,7 @@ h1,h2,p{margin:0}
     var mesa = (E.mesa || []).filter(function (id) { return byId[id]; });
     var v = E.vista;
     var k;
-    if (E.contando && mesa.length) k = "historia|" + E.modo + "|" + mesa.join() + "|" + E.pag + "|" + (E.turnos ? E.turnos.join() : "");
+    if (E.contando && mesa.length) k = "historia|" + E.modo + "|" + mesa.join() + "|" + E.pag + "|" + (E.turnos ? E.turnos.join() : "") + "|" + (E.preguntas ? E.preguntas[E.pag | 0] : "");
     else if (v === "ruleta" && E.ruleta && E.ruleta.ids) k = "ruleta|" + E.ruleta.ids.join() + "|" + E.ruleta.girando;
     else if (v === "jugar" && mesa.length) k = "mesa|" + E.modo + "|" + mesa.join() + "|" + (E.turnos ? E.turnos.join() : "");
     else if (v === "elegir") k = "elegir|" + (E.elegidas || 0);
@@ -169,7 +170,7 @@ h1,h2,p{margin:0}
           h = '<div class="historia"><div class="fin baloo">¡Fin!</div></div>';
         } else {
           var frase = E.frases && E.frases[p] ? E.frases[p] : p === mesa.length - 1 && p > 0 ? "Y al final…" : (FRASES[p] || "Y entonces…");
-          h = '<div class="historia">' + (E.turnos ? '<div class="turno baloo j' + (p % 2) + '">Turno de ' + esc(E.turnos[p % 2]) + "</div>" : "") + '<div class="frase baloo">' + esc(frase) + '</div><div class="grande">' + carta(mesa[p], !visible(mesa[p])) + "</div>";
+          h = '<div class="historia">' + (E.turnos ? '<div class="turno baloo j' + (p % 2) + '">Turno de ' + esc(E.turnos[p % 2]) + "</div>" : "") + '<div class="frase baloo">' + esc(frase) + '</div><div class="grande">' + carta(mesa[p], !visible(mesa[p])) + "</div>" + (E.preguntas && E.preguntas[p] ? '<div class="pregunta">' + esc(E.preguntas[p]) + "</div>" : "");
         }
         h += '<div class="dots">';
         for (var d = 0; d <= mesa.length; d++) h += '<i class="' + (d === p ? "on" : "") + (d === mesa.length ? " ultimo" : "") + '"></i>';
@@ -190,7 +191,7 @@ h1,h2,p{margin:0}
         for (var r = 0; r < RT.length; r++) {
           if (r && r % porFila === 0) h += '<div style="height:2vh"></div>';
           var gira = E.ruleta.girando && !ids[r];
-          h += '<div class="rodillo' + (gira ? " gira" : ids[r] ? " cae" : "") + '" data-tipo="' + RT[r] + '"><b class="baloo" style="background:' + COLOR[RT[r]] + '">' + RNOM[RT[r]] + '</b><div class="slot" style="width:' + tr + "px;height:" + tr + 'px">' +
+          h += '<div class="rodillo' + (gira ? " gira" : ids[r] ? " cae" : "") + '" data-tipo="' + RT[r] + '"><b class="baloo" style="background:' + COLOR[RT[r]] + '">' + ((E.ruleta.etiquetas && E.ruleta.etiquetas[r]) || RNOM[RT[r]] || "") + '</b><div class="slot" style="width:' + tr + "px;height:" + tr + 'px">' +
             (ids[r] ? carta(ids[r], false) : '<div class="flip"><img src="cartas/dorso.jpg" alt=""></div>') + "</div></div>";
         }
         h += "</div></div>";
@@ -208,7 +209,7 @@ h1,h2,p{margin:0}
       } else if (k.indexOf("escoger") === 0) {
         var G = E.escoger, ops = G.opciones, NT = { principal: "un personaje principal", secundario: "un personaje secundario", lugar: "un lugar", objeto: "un objeto" };
         var tt = Math.floor(Math.min(window.innerWidth * 0.27, window.innerHeight * 0.6));
-        h = '<div class="escoger"><h2 class="baloo">Elige ' + (NT[G.tipo] || "una carta") + "</h2><p>Carta " + ((G.elegidas || []).length + 1) + " de " + (G.total || 8) + '</p><div class="tres">';
+        h = '<div class="escoger"><h2 class="baloo">' + esc(G.titulo || ("Elige " + (NT[G.tipo] || "una carta"))) + "</h2><p>Carta " + ((G.elegidas || []).length + 1) + " de " + (G.total || 8) + '</p><div class="tres">';
         for (var q = 0; q < ops.length; q++) h += '<div class="slot" style="width:' + tt + "px;height:" + tt + 'px">' + carta(ops[q], false) + "</div>";
         h += "</div></div>";
       } else if (k.indexOf("elegir") === 0) {
