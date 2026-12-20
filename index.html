@@ -162,11 +162,13 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 .page.magia p{animation:deal .6s both}
 /* ruleta */
 .ruleta h1,.mundosV h1{font-size:clamp(30px,5vw,46px);color:var(--sun);text-align:center}
-.rodillos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2.5vw,24px);max-width:900px;margin:18px auto}
+.rodillos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,2vw,20px);max-width:min(980px,calc((100dvh - 330px) * 2));margin:14px auto}
+.rodillo{position:relative}
+.rodillo b{position:absolute;bottom:-12px;left:-10px;z-index:2;width:26px;height:26px;border-radius:50%;background:var(--sun);color:#3a2a00;font:800 15px/26px "Baloo 2",sans-serif;box-shadow:0 2px 0 #0003}
 .rodillo{background:var(--deep);border-radius:24px;padding:clamp(6px,1.4vw,12px);text-align:center;box-shadow:inset 0 0 0 4px #ffffff22;transition:box-shadow .3s}
-.rodillo span{display:inline-block;padding:0 12px;border-radius:999px;font:800 clamp(14px,2.6vw,20px)/1.6 "Baloo 2",sans-serif;color:#2a1d00;margin-bottom:8px}
-.ventana{border-radius:16px;overflow:hidden;aspect-ratio:1}
-.ventana img{width:100%;height:100%;object-fit:contain;display:block;border-radius:16px}
+.rodillo span{display:table;margin-left:auto;margin-right:auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 clamp(5px,1.5vw,12px);border-radius:999px;font:800 clamp(11px,2.4vw,18px)/1.6 "Baloo 2",sans-serif;color:#2a1d00;margin-bottom:6px}
+.ventana{border-radius:16px;overflow:hidden}
+.ventana img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;display:block;border-radius:16px}
 .rodillo.gira img{filter:blur(1.2px);animation:baja .1s linear infinite}
 @keyframes baja{from{transform:translateY(-10%)}to{transform:translateY(10%)}}
 .rodillo.cae{box-shadow:inset 0 0 0 5px var(--sun)}
@@ -240,8 +242,8 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
    <div class="t"><h2>Carta sorpresa</h2><p>Empezáis con 4 cartas y, mientras contáis… ¡aparece una carta sorpresa!</p></div>
   </button>
   <button class="modo" data-modo="ruleta">
-   <div class="pic"><img src="cartas/astronauta.jpg" alt="" style="left:0;top:30%;width:32%"><img src="cartas/rio.jpg" alt="" style="left:34%;top:30%;width:32%"><img src="cartas/varita-magica.jpg" alt="" style="right:0;top:30%;width:32%"></div>
-   <div class="t"><h2>Ruleta</h2><p>Gira la ruleta y párala: un personaje, un lugar y un objeto. ¡Historias cortitas!</p></div>
+   <div class="pic"><img src="cartas/astronauta.jpg" alt="" style="left:0.0%;top:22%;width:24%;border-radius:8px"><img src="cartas/hombre-lobo.jpg" alt="" style="left:25.3%;top:22%;width:24%;border-radius:8px"><img src="cartas/rio.jpg" alt="" style="left:50.6%;top:22%;width:24%;border-radius:8px"><img src="cartas/varita-magica.jpg" alt="" style="left:75.9%;top:22%;width:24%;border-radius:8px"><img src="cartas/hada.jpg" alt="" style="left:0.0%;top:50%;width:24%;border-radius:8px"><img src="cartas/casa-encantada.jpg" alt="" style="left:25.3%;top:50%;width:24%;border-radius:8px"><img src="cartas/fantasma-travieso.jpg" alt="" style="left:50.6%;top:50%;width:24%;border-radius:8px"><img src="cartas/antorcha.jpg" alt="" style="left:75.9%;top:50%;width:24%;border-radius:8px"></div>
+   <div class="t"><h2>Ruleta</h2><p>Giran 8 cartas a la vez. Dale a «¡Para!» y se paran 4; dale otra vez y se paran las otras 4.</p></div>
   </button>
   <button class="modo" data-modo="problema">
    <div class="pic"><img src="cartas/granjero.jpg" alt="" style="left:0;top:14%;transform:rotate(-10deg)"><img src="cartas/escopeta.jpg" alt="" style="right:0;top:14%;transform:rotate(10deg)"><img src="cartas/problema-gran-tormenta.jpg" alt="" style="left:19%;top:4%"></div>
@@ -271,6 +273,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 
 <main id="vRuleta" class="ruleta" hidden>
  <h1>¡Gira la ruleta!</h1>
+ <p class="paso" id="ruletaPaso">Pulsa «¡Girar!» y luego «¡Para!» dos veces: cada vez se paran 4 cartas.</p>
  <div class="rodillos" id="rodillos"></div>
  <div class="bar"><button class="big sun" id="girar">¡Girar!</button><button class="small" id="ruletaOtra" hidden>Girar otra vez</button></div>
 </main>
@@ -760,29 +763,36 @@ $("mundosLista").addEventListener("click", e => {
 });
 $("mundosJugar").onclick = () => { if (!S.mundos.length) return; repartir(); vista("jugar"); };
 
-/* ruleta: tres rodillos (personaje, lugar, objeto) que se paran uno a uno */
-const RTIPOS = ["principal", "lugar", "objeto"], RNOMBRE = ["Personaje", "Lugar", "Objeto"];
-let ruedas = [], frena = [], vuelta = 0, precargada = false;
+/* ruleta: ocho rodillos que giran a la vez; cada «¡Para!» va parando 4, uno detrás de otro */
+const RNOMBRE = { principal: "Principal", secundario: "Secundario", lugar: "Lugar", objeto: "Objeto" };
+function tiposRuleta() {
+ const t = [];
+ for (let i = 0; i < 2; i++) t.push("principal", ...(Math.random() < .5 ? ["secundario", "lugar"] : ["lugar", "secundario"]), "objeto");
+ return t;
+}
+let ruedas = [], frenando = false, vuelta = 0, precargada = false;
 function pararRuedas() {
- ruedas.forEach(clearInterval); ruedas = []; frena = []; vuelta++;
+ ruedas.forEach(clearInterval); ruedas = []; frenando = false; vuelta++;
  const R = S.ruleta;
- if (R && R.girando) { R.girando = false; R.parados = [true, true, true]; }
+ if (R && R.girando) { R.girando = false; R.parados = R.tipos.map(() => true); if (!R.ids.every(Boolean)) R.ids = R.tipos.map(() => null); }
 }
 function empezarRuleta() {
  pararRuedas();
- S.ruleta = { ids: [null, null, null], parados: [true, true, true], girando: false };
- if (!precargada) { precargada = true; C.filter(c => RTIPOS.includes(c.tipo)).forEach(c => { new Image().src = c.img; }); }
+ const tipos = tiposRuleta();
+ S.ruleta = { tipos, ids: tipos.map(() => null), parados: tipos.map(() => true), girando: false };
+ if (!precargada) { precargada = true; C.filter(c => c.tipo !== "problema").forEach(c => { new Image().src = c.img; }); }
  vista("ruleta");
 }
 function pintarRuleta() {
  const R = S.ruleta;
  if (!R) return;
- $("rodillos").innerHTML = RTIPOS.map((t, i) => `<div class="rodillo${R.parados[i] ? "" : " gira"}"><span style="background:var(--${t})">${RNOMBRE[i]}</span><div class="ventana"><img src="${R.ids[i] ? esc(byId[R.ids[i]].img) : "cartas/dorso.jpg"}" alt="${R.ids[i] ? esc(byId[R.ids[i]].nombre) : "Carta boca abajo"}"></div></div>`).join("");
+ $("rodillos").innerHTML = R.tipos.map((t, i) => `<div class="rodillo${R.parados[i] ? (R.ids[i] ? " cae" : "") : " gira"}"><span style="background:var(--${t})">${RNOMBRE[t]}</span><div class="ventana"><img src="${R.ids[i] ? esc(byId[R.ids[i]].img) : "cartas/dorso.jpg"}" alt="${R.ids[i] ? esc(byId[R.ids[i]].nombre) : "Carta boca abajo"}"></div><b>${i + 1}</b></div>`).join("");
  botonRuleta();
 }
 function botonRuleta() {
  const R = S.ruleta, listo = R.ids.every(Boolean) && R.parados.every(Boolean);
  $("girar").textContent = R.girando ? "¡Para!" : listo ? "¡A contar!" : "¡Girar!";
+ $("girar").disabled = frenando;
  $("ruletaOtra").hidden = !listo || R.girando;
 }
 function ponerImg(i) {
@@ -790,42 +800,66 @@ function ponerImg(i) {
  if (img && c) { img.src = c.img; img.alt = c.nombre; }
 }
 function girar() {
- const R = S.ruleta;
  pararRuedas();
- R.girando = true; R.parados = [false, false, false];
- pintarRuleta();
- RTIPOS.forEach((t, i) => {
+ const R = S.ruleta;
+ R.tipos = tiposRuleta();
+ R.girando = true; R.parados = R.tipos.map(() => false); R.ids = R.tipos.map(() => null);
+ R.tipos.forEach((t, i) => {
   const pool = barajar(C.filter(c => c.tipo === t));
-  let k = 0;
+  let k = i;
+  R.ids[i] = pool[k % pool.length].id;
   ruedas[i] = setInterval(() => { k = (k + 1) % pool.length; R.ids[i] = pool[k].id; ponerImg(i); }, 90);
  });
+ pintarRuleta();
 }
-function parar() {
- const R = S.ruleta, i = R.parados.findIndex((p, j) => !p && !frena[j]);
- if (i < 0) return;
- frena[i] = true;
+function frenar(i, alAcabar) {
+ // un rodillo va cada vez más despacio y se queda en una carta que no esté ya elegida
+ const R = S.ruleta, v = vuelta;
  clearInterval(ruedas[i]);
- const pool = C.filter(c => c.tipo === RTIPOS[i]), pausas = [110, 150, 200, 260, 340, 440], v = vuelta;
+ const elegidas = () => R.ids.filter((id, j) => R.parados[j]);
+ const pool = C.filter(c => c.tipo === R.tipos[i]);
+ const pausas = [100, 130, 170, 220, 290, 380];
  const paso = n => {
   if (v !== vuelta) return;
+  const libres = pool.filter(c => !elegidas().includes(c.id) && c.id !== R.ids[i]);
+  R.ids[i] = barajar(libres.length ? libres : pool)[0].id;
+  ponerImg(i);
   if (n >= pausas.length) {
-   R.parados[i] = true; frena[i] = false;
+   R.parados[i] = true;
    tic(true);
    const el = $("rodillos").children[i];
    el?.classList.remove("gira"); el?.classList.add("cae");
-   if (R.parados.every(Boolean)) { R.girando = false; botonRuleta(); setTimeout(magia, 250); }
-   return;
+   return alAcabar();
   }
-  R.ids[i] = barajar(pool.filter(c => c.id !== R.ids[i]))[0].id;
-  ponerImg(i); tic(false);
+  tic(false);
   setTimeout(() => paso(n + 1), pausas[n]);
  };
  paso(0);
 }
+function parar() {
+ // cada pulsación para los 4 rodillos siguientes, en orden
+ const R = S.ruleta;
+ if (frenando) return;
+ const desde = R.parados.indexOf(false);
+ if (desde < 0) return;
+ const hasta = Math.min(desde + 4, R.tipos.length), v = vuelta;
+ frenando = true; botonRuleta();
+ const siguiente = i => {
+  if (v !== vuelta) return;
+  if (i >= hasta) {
+   frenando = false;
+   if (R.parados.every(Boolean)) { R.girando = false; setTimeout(magia, 250); }
+   botonRuleta();
+   return;
+  }
+  frenar(i, () => setTimeout(() => siguiente(i + 1), 150));
+ };
+ siguiente(desde);
+}
 $("girar").onclick = () => {
  prepararAudio();
  const R = S.ruleta;
- if (!R) return;
+ if (!R || frenando) return;
  if (R.girando) parar();
  else if (R.ids.every(Boolean)) { repartir(R.ids.slice()); vista("jugar"); }
  else girar();
@@ -961,7 +995,7 @@ function desconectarTele() {
 function estadoTele() {
  return { v: 1, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista, modo: S.modo, mesa: S.mesa, vistas: S.vistas, pag: S.pag, contando: S.contando, tiempo: S.tiempo, corre: S.corre, elegidas: S.elegidas.length,
   frases: S.mesa.map((_, i) => frase(i)), turnos: S.modo === "turnos" ? [nombreJ(0), nombreJ(1)] : null, sorpresa: S.sorpresa ? S.sorpresa.id : null,
-  ruleta: S.ruleta && S.vista === "ruleta" ? { ids: S.ruleta.ids.map((id, i) => S.ruleta.parados[i] ? id : null), girando: S.ruleta.girando } : null,
+  ruleta: S.ruleta && S.vista === "ruleta" ? { tipos: S.ruleta.tipos, ids: S.ruleta.ids.map((id, i) => S.ruleta.parados[i] ? id : null), girando: S.ruleta.girando } : null,
   escoger: S.draft ? { opciones: S.draft.opciones, elegidas: S.draft.elegidas, total: S.draft.tipos.length, tipo: S.draft.tipos[S.draft.elegidas.length] } : null };
 }
 setInterval(() => {
@@ -998,8 +1032,8 @@ function start(d) {
  if (d && Array.isArray(d.mundos)) S.mundos = d.mundos.filter(m => COLECCIONES.includes(m));
  if (d && d.sorpresa && byId[d.sorpresa.id]) S.sorpresa = d.sorpresa;
  if (d && d.ruleta && Array.isArray(d.ruleta.ids)) {
-  const ids = d.ruleta.ids.map(id => byId[id] ? id : null);
-  S.ruleta = { ids: ids.every(Boolean) ? ids : [null, null, null], parados: [true, true, true], girando: false };
+  const ids = d.ruleta.ids.map(id => byId[id] ? id : null), tipos = Array.isArray(d.ruleta.tipos) && d.ruleta.tipos.length === ids.length ? d.ruleta.tipos : tiposRuleta();
+  S.ruleta = { tipos, ids: ids.length === tipos.length && ids.every(Boolean) ? ids : tipos.map(() => null), parados: tipos.map(() => true), girando: false };
  }
  if (d && Array.isArray(d.elegidas)) S.elegidas = d.elegidas.filter(id => byId[id]);
  pintarReloj();

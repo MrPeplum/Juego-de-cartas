@@ -67,9 +67,9 @@ h1,h2,p{margin:0}
 .turno{display:inline-block;padding:.4vh 3vh;border-radius:99px;font-size:4.4vh;color:#fff;margin-bottom:1.5vh}
 .j0{background:#1fb39f}.j1{background:#e2559c}
 .dueno{position:absolute;bottom:-1.6vh;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);padding:0 2vh;border-radius:99px;font-size:2.6vh;color:#fff;z-index:2;white-space:nowrap}
-.rodillo{display:inline-block;vertical-align:top;margin:0 1.6vw;background:#173d82;border-radius:3vh;padding:1.4vh;box-shadow:inset 0 0 0 .5vh rgba(255,255,255,.15)}
+.rodillo{display:inline-block;vertical-align:top;margin:0 1vw;background:#173d82;border-radius:3vh;padding:1.4vh;box-shadow:inset 0 0 0 .5vh rgba(255,255,255,.15)}
 .rodillo.cae{box-shadow:inset 0 0 0 .7vh #ffd34d}
-.rodillo b{display:table;margin-left:auto;margin-right:auto;padding:0 2vh;border-radius:99px;font-size:3vh;color:#2a1d00;margin-bottom:1vh}
+.rodillo b{display:table;margin-left:auto;margin-right:auto;padding:0 1.6vh;border-radius:99px;font-size:2.6vh;color:#2a1d00;margin-bottom:1vh}
 .rodillo .slot{margin:0;display:block}
 .rodillo.gira img{-webkit-filter:blur(2px);filter:blur(2px)}
 #estado{position:absolute;left:3vw;bottom:2.5vh;font-size:2.4vh;opacity:.7}
@@ -115,7 +115,8 @@ h1,h2,p{margin:0}
     return true;
   }
   var giro = null;
-  var COLOR = { principal: "#6aa7e0", lugar: "#a88ad6", objeto: "#e9c24a" };
+  var COLOR = { principal: "#6aa7e0", secundario: "#f2935f", lugar: "#a88ad6", objeto: "#e9c24a" };
+  var RNOM = { principal: "Principal", secundario: "Secundario", lugar: "Lugar", objeto: "Objeto" };
   function carta(id, oculta) {
     var c = byId[id];
     if (!c) return "";
@@ -181,12 +182,15 @@ h1,h2,p{margin:0}
         }
         h += "</div>";
       } else if (k.indexOf("ruleta") === 0) {
-        var RT = ["principal", "lugar", "objeto"], RN = ["Personaje", "Lugar", "Objeto"], ids = E.ruleta.ids;
-        var tr = Math.floor(Math.min(window.innerWidth * 0.25, window.innerHeight * 0.52));
-        h = '<div class="escoger"><h2 class="baloo">' + (E.ruleta.girando ? "¡Gira la ruleta!" : ids[0] ? "¡Ya tenemos historia!" : "¡Gira la ruleta!") + '</h2><p></p><div class="tres">';
-        for (var r = 0; r < 3; r++) {
+        var ids = E.ruleta.ids, RT = E.ruleta.tipos || ["principal", "lugar", "objeto"], porFila = RT.length > 4 ? 4 : RT.length;
+        var tr = Math.floor(Math.min(window.innerWidth * 0.8 / porFila - window.innerHeight * 0.08, window.innerHeight * (RT.length > 4 ? 0.29 : 0.52)));
+        var todas = true;
+        for (var w = 0; w < ids.length; w++) if (!ids[w]) todas = false;
+        h = '<div class="escoger"><h2 class="baloo" style="font-size:6vh">' + (todas && !E.ruleta.girando ? "¡Ya tenemos historia!" : "¡Gira la ruleta!") + '</h2><p style="margin:.5vh 0 1.5vh"></p><div class="tres">';
+        for (var r = 0; r < RT.length; r++) {
+          if (r && r % porFila === 0) h += '<div style="height:2vh"></div>';
           var gira = E.ruleta.girando && !ids[r];
-          h += '<div class="rodillo' + (gira ? " gira" : ids[r] ? " cae" : "") + '" data-tipo="' + RT[r] + '"><b class="baloo" style="background:' + COLOR[RT[r]] + '">' + RN[r] + '</b><div class="slot" style="width:' + tr + "px;height:" + tr + 'px">' +
+          h += '<div class="rodillo' + (gira ? " gira" : ids[r] ? " cae" : "") + '" data-tipo="' + RT[r] + '"><b class="baloo" style="background:' + COLOR[RT[r]] + '">' + RNOM[RT[r]] + '</b><div class="slot" style="width:' + tr + "px;height:" + tr + 'px">' +
             (ids[r] ? carta(ids[r], false) : '<div class="flip"><img src="cartas/dorso.jpg" alt=""></div>') + "</div></div>";
         }
         h += "</div></div>";
