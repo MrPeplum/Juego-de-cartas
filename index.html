@@ -336,7 +336,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
   </div>
   <div id="teleSi" hidden>
    <p class="estado" id="teleEstado"></p>
-   <p>Todo lo que hagas en el móvil se verá en grande en la tele.</p>
+   <p id="teleSiTexto">Todo lo que hagas en el móvil se verá en grande en la tele.</p>
    <div class="fila"><button class="small" id="teleDesconectar">Desconectar</button><button class="big sun" id="teleListo" style="font-size:24px;min-height:52px;padding:6px 26px">¡Listo!</button></div>
   </div>
  </div>
@@ -947,7 +947,7 @@ $("volver").onclick = () => {
 $("vModos").addEventListener("click", e => {
  const b = e.target.closest("[data-modo]");
  if (!b) return;
- if (b.dataset.modo === "ciegas" && !(tele && teleEst === "conectado")) {
+ if (b.dataset.modo === "ciegas" && !teleVista()) {
   // a ciegas necesita la tele: primero hay que conectarla
   $("tabTele").click();
   return;
@@ -966,16 +966,25 @@ $("contar").onclick = () => { prepararAudio(); S.pag = 0; abrirHistoria(); };
 
 /* ver en la tele: el móvil manda el estado y la tele lo dibuja (tele.js + tv/) */
 const puedeTele = /github\.io$|^localhost$|^127\./.test(location.hostname);
-let tele = null, teleSala = null, teleEnviado = "", teleEst = "";
+let tele = null, teleSala = null, teleEnviado = "", teleEst = "", teleViva = 0, teleUltimo = 0;
+// la tele contesta cada pocos segundos: así sabemos que de verdad está al otro lado
+const teleVista = () => !!tele && Date.now() - teleViva < 45000;
 function cargarScript(src) { return new Promise((ok, mal) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = mal; document.head.appendChild(s); }); }
 let teleLibs;
 function libsTele() { return teleLibs ??= cargarScript("https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js").then(() => cargarScript("tele.js")); }
 function pintarTele() {
- $("tabTele").classList.toggle("on", !!tele && teleEst === "conectado");
- $("teleNo").hidden = !!tele;
+ const vista = teleVista();
+ $("tabTele").classList.toggle("on", vista);
+ $("teleNo").hidden = vista;
  $("teleSi").hidden = !tele;
- $("teleEstado").textContent = !tele ? "" : teleEst === "conectado" ? `Conectado a la tele ${teleSala}` : "Conectando con la tele…";
+ $("teleListo").hidden = !vista;
+ $("teleSiTexto").hidden = !vista;
+ $("teleEstado").textContent = !tele ? ""
+  : vista ? `✅ Conectado a la tele ${teleSala}`
+  : teleEst === "conectado" ? `Buscando la tele ${teleSala}… Mira que en la tele salga este mismo código. Si sale otro, escríbelo arriba y pulsa Conectar.`
+  : `Conectando con la tele ${teleSala}…`;
 }
+setInterval(() => { if (tele) pintarTele(); }, 3000);
 async function conectarTele(codigo) {
  await libsTele();
  const c = Tele.limpiarCodigo(codigo);
@@ -983,17 +992,23 @@ async function conectarTele(codigo) {
  if (tele) tele.cerrar();
  teleSala = c; teleEnviado = ""; teleEst = "conectando";
  try { localStorage.setItem("hi-tele", c); } catch (e) {}
- tele = Tele.conectar(c, null, e => { teleEst = e; if (e === "conectado") teleEnviado = ""; pintarTele(); });
+ teleViva = 0;
+ tele = Tele.conectar(c, {
+  escucha: "/tv",
+  alRecibir: (obj, retenido) => { if (obj && obj.tv && !retenido) { const nueva = !teleVista(); teleViva = Date.now(); if (nueva) { teleEnviado = ""; pintarTele(); } } },
+  alEstado: e => { teleEst = e; if (e === "conectado") teleEnviado = ""; pintarTele(); }
+ });
+ $("teleCodigo").value = "";
  pintarTele();
 }
 function desconectarTele() {
- if (tele) { tele.enviar({ v: 1, salir: true }); const t = tele; setTimeout(() => t.cerrar(), 600); }
- tele = null; teleSala = null;
+ if (tele) { tele.enviar({ v: 1, salir: true, t: Date.now() }); const t = tele; setTimeout(() => t.cerrar(), 800); }
+ tele = null; teleSala = null; teleViva = 0;
  try { localStorage.removeItem("hi-tele"); } catch (e) {}
  pintarTele();
 }
 function estadoTele() {
- return { v: 1, vista: S.vista === "biblioteca" ? ultimaJuego : S.vista, modo: S.modo, mesa: S.mesa, vistas: S.vistas, pag: S.pag, contando: S.contando, tiempo: S.tiempo, corre: S.corre, elegidas: S.elegidas.length,
+ return { v: 1, t: Date.now(), vista: S.vista === "biblioteca" ? ultimaJuego : S.vista, modo: S.modo, mesa: S.mesa, vistas: S.vistas, pag: S.pag, contando: S.contando, tiempo: S.tiempo, corre: S.corre, elegidas: S.elegidas.length,
   frases: S.mesa.map((_, i) => frase(i)), turnos: S.modo === "turnos" ? [nombreJ(0), nombreJ(1)] : null, sorpresa: S.sorpresa ? S.sorpresa.id : null,
   ruleta: S.ruleta && S.vista === "ruleta" ? { tipos: S.ruleta.tipos, ids: S.ruleta.ids.map((id, i) => S.ruleta.parados[i] ? id : null), girando: S.ruleta.girando } : null,
   escoger: S.draft ? { opciones: S.draft.opciones, elegidas: S.draft.elegidas, total: S.draft.tipos.length, tipo: S.draft.tipos[S.draft.elegidas.length] } : null };
@@ -1001,14 +1016,21 @@ function estadoTele() {
 setInterval(() => {
  if (!tele || teleEst !== "conectado") return;
  const e = estadoTele();
- const k = JSON.stringify({ ...e, tiempo: e.corre ? 0 : e.tiempo });
- if (k !== teleEnviado) { teleEnviado = k; tele.enviar(e); }
+ const k = JSON.stringify({ ...e, t: 0, tiempo: e.corre ? 0 : e.tiempo });
+ // se manda al cambiar algo y, aunque no cambie nada, cada 15 segundos
+ if (k !== teleEnviado || Date.now() - teleUltimo > 15000) { teleEnviado = k; teleUltimo = Date.now(); tele.enviar(e); }
 }, 250);
+// al volver al móvil después de bloquearlo, la conexión puede haberse quedado muerta
+document.addEventListener("visibilitychange", () => {
+ if (document.visibilityState !== "visible" || !tele) return;
+ teleEnviado = "";
+ if (Date.now() - teleViva > 25000) tele.reconectar();
+});
 if (puedeTele) {
  $("tabTele").hidden = false;
  document.querySelector('[data-modo="ciegas"]').hidden = false;
  $("teleUrl").textContent = location.href.replace(/[?#].*$/, "").replace(/index\.html$/, "") + "tv";
- $("tabTele").onclick = () => { pintarTele(); $("dlgTele").hidden = false; if (!tele) setTimeout(() => $("teleCodigo").focus(), 50); };
+ $("tabTele").onclick = () => { pintarTele(); $("dlgTele").hidden = false; if (!teleVista()) setTimeout(() => $("teleCodigo").focus(), 50); };
  $("teleCerrar").onclick = $("teleListo").onclick = () => { $("dlgTele").hidden = true; };
  $("teleConectar").onclick = () => conectarTele($("teleCodigo").value);
  $("teleCodigo").addEventListener("keydown", e => { if (e.key === "Enter") conectarTele($("teleCodigo").value); });

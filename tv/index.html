@@ -243,15 +243,39 @@ h1,h2,p{margin:0}
     $("aviso").style.display = enJuego && s <= 0 ? "block" : "none";
   }
 
-  Tele.conectar(sala, function (obj) {
-    if (!obj || obj.v !== 1) return;
-    if (obj.salir) { E = null; pintar(); return; }
-    E = obj;
-    recibido = Date.now();
-    pintar();
-  }, function (estado) {
-    $("estado").textContent = estado === "conectado" ? "" : estado === "conectando" ? "Conectando…" : "Sin conexión, reintentando…";
+  var ultimoT = 0, ultimaRespuesta = 0, conexion = null;
+  // la tele contesta al móvil para que sepa que está conectada
+  function contestar() {
+    if (!conexion) return;
+    ultimaRespuesta = new Date().getTime();
+    conexion.enviar({ v: 1, tv: 1, t: ultimaRespuesta }, "/tv", false);
+  }
+  conexion = Tele.conectar(sala, {
+    escucha: "",
+    alRecibir: function (obj, retenido) {
+      if (!obj || obj.v !== 1) return;
+      var ahora = new Date().getTime();
+      if (retenido) {
+        // lo que quedó guardado de otra vez: solo vale si es reciente y no es más viejo que lo que ya tenemos
+        if (!obj.t || ahora - obj.t > 15 * 60 * 1000 || obj.t < ultimoT) return;
+      }
+      if (obj.t && obj.t > ultimoT) ultimoT = obj.t;
+      if (!retenido && ahora - ultimaRespuesta > 1000) contestar();
+      if (obj.salir) { E = null; pintar(); return; }
+      E = obj;
+      recibido = ahora;
+      pintar();
+    },
+    alEstado: function (estado) {
+      $("estado").textContent = estado === "conectado" ? "" : "Conectando…";
+      if (estado === "conectado") contestar();
+    }
   });
+  setInterval(contestar, 15000);
+  // si el móvil lleva mucho rato sin dar señales (se cerró el juego), vuelve la pantalla del código
+  setInterval(function () {
+    if (E && new Date().getTime() - recibido > 10 * 60 * 1000) { E = null; pintar(); }
+  }, 10000);
 
   pintarEspera();
   setInterval(pintarReloj, 1000);
